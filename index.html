@@ -43,6 +43,9 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <label for="voiceSelect">Voice / குரல் தேர்வு</label>
 <select id="voiceSelect" aria-label="English voice"><option value="">கிடைக்கும் குரல்களை ஏற்றுகிறது…</option></select>
 <div class="muted" style="font-size:.9rem;margin-top:6px">குரல்கள் உங்கள் browser மற்றும் சாதனத்தைப் பொறுத்து மாறலாம். பெண் குரல் கிடைத்தால் தானாகத் தேர்வு செய்யப்படும்.</div>
+<label for="wordSearch">சொல்லைத் தேடு / Search a word</label>
+<input id="wordSearch" type="search" placeholder="English அல்லது தமிழ் சொல்லை உள்ளிடவும்…" autocomplete="off">
+<p class="muted" id="wordCount" aria-live="polite"></p>
 <div class="grid" id="wordCards"></div>
 </section>
 <section id="quiz" class="panel hidden">
@@ -76,7 +79,7 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <section class="panel">
 <h2>இந்த Prototype-ல் என்ன இருக்கிறது?</h2>
 <ul>
-<li>தமிழ்–ஆங்கிலச் சொற்கள் மற்றும் பொருள்.</li>
+<li>100 தமிழ்–ஆங்கிலச் சொற்கள், தேடல் வசதி மற்றும் பொருள்.</li>
 <li>பல்தேர்வு Quiz மற்றும் உடனடி feedback.</li>
 <li>Quiz முடித்த எண்ணிக்கை, சமீபத்திய மற்றும் சிறந்த மதிப்பெண்.</li>
 <li>அன்றாட ஆங்கில வாக்கியங்களின் தமிழ் விளக்கம்.</li>
@@ -94,7 +97,101 @@ const words=[
  {en:"Friend",ta:"நண்பர்",ex:"My friend is kind.",meaning:"என் நண்பர் அன்பானவர்."},
  {en:"Learn",ta:"கற்றுக்கொள்",ex:"We learn every day.",meaning:"நாம் ஒவ்வொரு நாளும் கற்றுக்கொள்கிறோம்."},
  {en:"School",ta:"பள்ளி",ex:"I go to school.",meaning:"நான் பள்ளிக்குச் செல்கிறேன்."},
- {en:"Help",ta:"உதவி",ex:"I help my classmate.",meaning:"நான் என் வகுப்புத் தோழருக்கு உதவுகிறேன்."}
+ {en:"Help",ta:"உதவி",ex:"I help my classmate.",meaning:"நான் என் வகுப்புத் தோழருக்கு உதவுகிறேன்."},
+ {en:'Apple',ta:'ஆப்பிள்'},
+ {en:'Ant',ta:'எறும்பு'},
+ {en:'Animal',ta:'விலங்கு'},
+ {en:'Baby',ta:'குழந்தை'},
+ {en:'Bag',ta:'பை'},
+ {en:'Ball',ta:'பந்து'},
+ {en:'Banana',ta:'வாழைப்பழம்'},
+ {en:'Beautiful',ta:'அழகான'},
+ {en:'Bed',ta:'படுக்கை'},
+ {en:'Bird',ta:'பறவை'},
+ {en:'Black',ta:'கருப்பு'},
+ {en:'Blue',ta:'நீலம்'},
+ {en:'Body',ta:'உடல்'},
+ {en:'Boy',ta:'சிறுவன்'},
+ {en:'Bread',ta:'ரொட்டி'},
+ {en:'Bring',ta:'கொண்டு வா'},
+ {en:'Brother',ta:'சகோதரன்'},
+ {en:'Build',ta:'கட்டு'},
+ {en:'Bus',ta:'பேருந்து'},
+ {en:'Buy',ta:'வாங்கு'},
+ {en:'Call',ta:'அழை'},
+ {en:'Car',ta:'கார்'},
+ {en:'Cat',ta:'பூனை'},
+ {en:'Chair',ta:'நாற்காலி'},
+ {en:'Child',ta:'குழந்தை'},
+ {en:'Clean',ta:'சுத்தம்'},
+ {en:'Close',ta:'மூடு'},
+ {en:'Cold',ta:'குளிர்'},
+ {en:'Come',ta:'வா'},
+ {en:'Cook',ta:'சமை'},
+ {en:'Day',ta:'நாள்'},
+ {en:'Dear',ta:'அன்பான'},
+ {en:'Dog',ta:'நாய்'},
+ {en:'Door',ta:'கதவு'},
+ {en:'Draw',ta:'வரை'},
+ {en:'Dream',ta:'கனவு'},
+ {en:'Drink',ta:'குடி'},
+ {en:'Early',ta:'சீக்கிரம்'},
+ {en:'Earth',ta:'பூமி'},
+ {en:'Easy',ta:'எளிதான'},
+ {en:'Eat',ta:'சாப்பிடு'},
+ {en:'Education',ta:'கல்வி'},
+ {en:'Egg',ta:'முட்டை'},
+ {en:'Eight',ta:'எட்டு'},
+ {en:'Evening',ta:'மாலை'},
+ {en:'Eye',ta:'கண்'},
+ {en:'Family',ta:'குடும்பம்'},
+ {en:'Fast',ta:'வேகமான'},
+ {en:'Father',ta:'தந்தை'},
+ {en:'Feel',ta:'உணர்'},
+ {en:'Fire',ta:'நெருப்பு'},
+ {en:'Flower',ta:'மலர்'},
+ {en:'Food',ta:'உணவு'},
+ {en:'Foot',ta:'பாதம்'},
+ {en:'Forget',ta:'மற'},
+ {en:'Four',ta:'நான்கு'},
+ {en:'Fresh',ta:'புதிய'},
+ {en:'Give',ta:'கொடு'},
+ {en:'Go',ta:'செல்'},
+ {en:'Good',ta:'நல்ல'},
+ {en:'Goodbye',ta:'பிரியாவிடை'},
+ {en:'Green',ta:'பச்சை'},
+ {en:'Happy',ta:'மகிழ்ச்சியான'},
+ {en:'Hard',ta:'கடினமான'},
+ {en:'Head',ta:'தலை'},
+ {en:'Hear',ta:'கேள்'},
+ {en:'Home',ta:'வீடு'},
+ {en:'Hot',ta:'சூடான'},
+ {en:'House',ta:'வீடு'},
+ {en:'Hungry',ta:'பசியாக'},
+ {en:'Important',ta:'முக்கியமான'},
+ {en:'Job',ta:'வேலை'},
+ {en:'Jump',ta:'குதி'},
+ {en:'Keep',ta:'வைத்திரு'},
+ {en:'Key',ta:'சாவி'},
+ {en:'Kind',ta:'அன்பான'},
+ {en:'Kitchen',ta:'சமையலறை'},
+ {en:'Know',ta:'தெரிந்துகொள்'},
+ {en:'Laugh',ta:'சிரி'},
+ {en:'Light',ta:'ஒளி'},
+ {en:'Listen',ta:'கவனி'},
+ {en:'Love',ta:'அன்பு'},
+ {en:'Make',ta:'உருவாக்கு'},
+ {en:'Mother',ta:'தாய்'},
+ {en:'Move',ta:'நகரு'},
+ {en:'Name',ta:'பெயர்'},
+ {en:'Near',ta:'அருகில்'},
+ {en:'Night',ta:'இரவு'},
+ {en:'Open',ta:'திற'},
+ {en:'Parent',ta:'பெற்றோர்'},
+ {en:'Pen',ta:'பேனா'},
+ {en:'Pencil',ta:'பென்சில்'},
+ {en:'Play',ta:'விளையாடு'},
+ {en:'Read',ta:'படி'}
 ];
 const questions=[
  {q:'“Book” என்பதன் தமிழ் பொருள் என்ன?',opts:["பள்ளி","புத்தகம்","நண்பர்","தண்ணீர்"],ans:"புத்தகம்",why:"Book = புத்தகம்."},
@@ -138,7 +235,14 @@ function speakEnglish(text){
  utterance.onerror=()=>{status.textContent="ஒலியை இயக்க முடியவில்லை. சாதனத்தின் ஒலி அமைப்பைச் சரிபார்க்கவும்.";};
  window.speechSynthesis.speak(utterance);
 }
-document.getElementById("wordCards").innerHTML=words.map(w=>`<article class="card"><div class="word">${w.en}</div><div class="ta">${w.ta}</div><button type="button" class="speak" data-speak="${w.en}">🔊 சொல்லைக் கேள்</button><p><b>Example:</b> ${w.ex}<br><span class="muted">${w.meaning}</span></p><button type="button" class="speak secondary" data-speak="${w.ex}">🔊 வாக்கியத்தைக் கேள்</button></article>`).join("");
+function renderWords(){
+ const term=(document.getElementById("wordSearch").value||"").trim().toLocaleLowerCase();
+ const filtered=words.filter(w=>w.en.toLocaleLowerCase().includes(term)||w.ta.includes(term));
+ document.getElementById("wordCount").textContent=`காட்டப்படுவது ${filtered.length} / ${words.length} சொற்கள்`;
+ document.getElementById("wordCards").innerHTML=filtered.map(w=>`<article class="card"><div class="word">${w.en}</div><div class="ta">${w.ta}</div><button type="button" class="speak" data-speak="${w.en}">🔊 சொல்லைக் கேள்</button>${w.ex?`<p><b>Example:</b> ${w.ex}<br><span class="muted">${w.meaning}</span></p><button type="button" class="speak secondary" data-speak="${w.ex}">🔊 வாக்கியத்தைக் கேள்</button>`:""}</article>`).join("")||'<p class="muted">சொல் கிடைக்கவில்லை. வேறு சொல்லைத் தேடவும்.</p>';
+}
+renderWords();
+document.getElementById("wordSearch").addEventListener("input",renderWords);
 document.getElementById("wordCards").addEventListener("click",e=>{const b=e.target.closest("[data-speak]");if(b)speakEnglish(b.dataset.speak);});
 let qi=0,score=0,answered=false,quizSaved=false;
 const PROGRESS_KEY="learnbridgeProgressV1";
