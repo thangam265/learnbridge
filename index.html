@@ -34,6 +34,7 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <button class="tab" role="tab" aria-selected="true" data-tab="learn">சொற்கள் / Words</button>
 <button class="tab secondary" role="tab" aria-selected="false" data-tab="quiz">Quiz</button>
 <button class="tab secondary" role="tab" aria-selected="false" data-tab="phrases">வாக்கியங்கள் / Sentences</button>
+<button class="tab secondary" role="tab" aria-selected="false" data-tab="progress">முன்னேற்றம் / Progress</button>
 </div>
 <section id="learn" class="panel">
 <h2>இன்றைய சொற்கள் / Word practice</h2>
@@ -51,6 +52,17 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 </div>
 <p class="score" id="score" aria-live="polite">மதிப்பெண்: 0</p>
 </section>
+<section id="progress" class="panel hidden">
+<h2>என் முன்னேற்றம் / My progress</h2>
+<p class="muted">இந்தச் சாதனத்தின் browser-ல் மட்டும் மதிப்பெண்கள் சேமிக்கப்படும்.</p>
+<div class="grid">
+  <article class="card"><h3>முடித்த Quiz-கள்</h3><p class="score" id="completedCount">0</p></article>
+  <article class="card"><h3>சமீபத்திய மதிப்பெண்</h3><p class="score" id="lastScore">—</p></article>
+  <article class="card"><h3>சிறந்த மதிப்பெண்</h3><p class="score" id="bestScore">—</p></article>
+</div>
+<div class="notice" id="progressMessage">முதல் Quiz-ஐ முடித்ததும் உங்கள் முன்னேற்றம் இங்கே தெரியும்.</div>
+<button id="clearProgress" class="secondary" type="button">முன்னேற்றத்தை மீட்டமை / Reset progress</button>
+</section>
 <section id="phrases" class="panel hidden">
 <h2>அன்றாட வாக்கியங்கள் / Everyday sentences</h2>
 <label for="level">பயிற்சி வகை / Category</label>
@@ -62,10 +74,11 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <ul>
 <li>தமிழ்–ஆங்கிலச் சொற்கள் மற்றும் பொருள்.</li>
 <li>பல்தேர்வு Quiz மற்றும் உடனடி feedback.</li>
+<li>Quiz முடித்த எண்ணிக்கை, சமீபத்திய மற்றும் சிறந்த மதிப்பெண்.</li>
 <li>அன்றாட ஆங்கில வாக்கியங்களின் தமிழ் விளக்கம்.</li>
 <li>மொபைல் மற்றும் கணினியில் இயங்கும் responsive design.</li>
 </ul>
-<p class="muted">இது ஆரம்ப மாதிரி. இணைய இணைப்பு, login அல்லது மாணவர் தகவல் சேகரிப்பு தேவையில்லை. மதிப்பெண் இந்தப் பக்கத்தை மூடிய பிறகு சேமிக்கப்படாது.</p>
+<p class="muted">இது ஆரம்ப மாதிரி. இணைய இணைப்பு அல்லது login தேவையில்லை. முன்னேற்றம் browser-ன் local storage-ல் இந்தச் சாதனத்தில் மட்டும் சேமிக்கப்படும்; வேறு சாதனத்துக்கு தானாகப் பகிரப்படாது.</p>
 </section>
 <footer>மாணவர் உருவாக்கிய கல்வி Prototype • பதில்கள் மற்றும் மொழிபெயர்ப்புகளை ஆசிரியருடன் சரிபார்க்கவும்.</footer>
 </main>
@@ -91,9 +104,24 @@ const phrases={
  kind:[["Please be kind to others.","தயவுசெய்து மற்றவர்களிடம் அன்பாக இருங்கள்."],["We should keep our school clean.","நாம் நமது பள்ளியைச் சுத்தமாக வைத்திருக்க வேண்டும்."],["Sharing is caring.","பகிர்ந்து கொள்வது அக்கறையைக் காட்டுகிறது."],["Never give up learning.","கற்றலை ஒருபோதும் கைவிடாதீர்கள்."]]
 };
 document.getElementById("wordCards").innerHTML=words.map(w=>`<article class="card"><div class="word">${w.en}</div><div class="ta">${w.ta}</div><p><b>Example:</b> ${w.ex}<br><span class="muted">${w.meaning}</span></p></article>`).join("");
-let qi=0,score=0,answered=false;
+let qi=0,score=0,answered=false,quizSaved=false;
+const PROGRESS_KEY="learnbridgeProgressV1";
+function getProgress(){try{return JSON.parse(localStorage.getItem(PROGRESS_KEY))||{completed:0,last:null,best:null}}catch(e){return {completed:0,last:null,best:null}}}
+function showProgress(){
+ const p=getProgress();
+ document.getElementById("completedCount").textContent=p.completed;
+ document.getElementById("lastScore").textContent=p.last===null?"—":`${p.last}/${questions.length}`;
+ document.getElementById("bestScore").textContent=p.best===null?"—":`${p.best}/${questions.length}`;
+ document.getElementById("progressMessage").textContent=p.completed?`நீங்கள் ${p.completed} Quiz(கள்) முடித்துள்ளீர்கள். தொடர்ந்து பயிற்சி செய்யுங்கள்!`:"முதல் Quiz-ஐ முடித்ததும் உங்கள் முன்னேற்றம் இங்கே தெரியும்.";
+}
+function saveQuizResult(){
+ if(quizSaved)return;
+ const p=getProgress();p.completed+=1;p.last=score;p.best=p.best===null?score:Math.max(p.best,score);
+ try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(p));}catch(e){}
+ quizSaved=true;showProgress();
+}
 function renderQuestion(){
- answered=false;const q=questions[qi];document.getElementById("questionCount").textContent=`கேள்வி ${qi+1} / ${questions.length}`;
+ answered=false;quizSaved=false;const q=questions[qi];document.getElementById("questionCount").textContent=`கேள்வி ${qi+1} / ${questions.length}`;
  document.getElementById("question").textContent=q.q;document.getElementById("feedback").textContent="சரியான விடையைத் தேர்ந்தெடுக்கவும்.";
  document.getElementById("options").innerHTML=q.opts.map(o=>`<button type="button">${o}</button>`).join("");
  [...document.querySelectorAll("#options button")].forEach(b=>b.addEventListener("click",()=>choose(b.textContent,b)));
@@ -101,11 +129,13 @@ function renderQuestion(){
  document.getElementById("score").textContent=`மதிப்பெண்: ${score} / ${questions.length}`;
 }
 function choose(value,btn){if(answered)return;answered=true;const q=questions[qi];const ok=value===q.ans;if(ok)score++;btn.classList.add(ok?"correct":"wrong");[...document.querySelectorAll("#options button")].forEach(b=>{if(b.textContent===q.ans)b.classList.add("correct");b.disabled=true;});document.getElementById("feedback").innerHTML=`${ok?'<span class="success">சரியான விடை!</span>':'சரியான விடை: <b>'+q.ans+'</b>'}<br>${q.why}`;document.getElementById("score").textContent=`மதிப்பெண்: ${score} / ${questions.length}`;}
-document.getElementById("nextBtn").addEventListener("click",()=>{if(qi<questions.length-1){qi++;renderQuestion()}else{document.getElementById("question").textContent=`Quiz முடிந்தது! உங்கள் மதிப்பெண் ${score}/${questions.length}.`;document.getElementById("options").innerHTML="";document.getElementById("feedback").textContent=score>=4?"நன்று! மீண்டும் பயிற்சி செய்து முன்னேறுங்கள்.":"பரவாயில்லை! சொற்கள் பகுதியைப் படித்து மீண்டும் முயற்சி செய்யுங்கள்.";document.getElementById("nextBtn").disabled=true;}});
+document.getElementById("nextBtn").addEventListener("click",()=>{if(qi<questions.length-1){qi++;renderQuestion()}else{saveQuizResult();document.getElementById("question").textContent=`Quiz முடிந்தது! உங்கள் மதிப்பெண் ${score}/${questions.length}.`;document.getElementById("options").innerHTML="";document.getElementById("feedback").textContent=score>=4?"நன்று! மீண்டும் பயிற்சி செய்து முன்னேறுங்கள்.":"பரவாயில்லை! சொற்கள் பகுதியைப் படித்து மீண்டும் முயற்சி செய்யுங்கள்.";document.getElementById("nextBtn").disabled=true;}});
 document.getElementById("restartBtn").addEventListener("click",()=>{qi=0;score=0;document.getElementById("nextBtn").disabled=false;renderQuestion()});
 function renderPhrases(){document.getElementById("phraseCards").innerHTML=phrases[document.getElementById("level").value].map(p=>`<article class="card"><h3>${p[0]}</h3><div class="ta">${p[1]}</div></article>`).join("")}
 document.getElementById("level").addEventListener("change",renderPhrases);
+document.getElementById("clearProgress").addEventListener("click",()=>{if(confirm("சேமித்துள்ள முன்னேற்றத்தை மீட்டமைக்கவா?")){try{localStorage.removeItem(PROGRESS_KEY)}catch(e){}showProgress()}});
+
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>{x.setAttribute("aria-selected",String(x===t));x.classList.toggle("secondary",x!==t)});document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!==t.dataset.tab));}));
-renderQuestion();renderPhrases();
+renderQuestion();renderPhrases();showProgress();
 </script>
 </body></html>
