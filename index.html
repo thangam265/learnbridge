@@ -36,6 +36,8 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <button class="tab secondary" role="tab" aria-selected="false" data-tab="quiz">Quiz</button>
 <button class="tab secondary" role="tab" aria-selected="false" data-tab="phrases">வாக்கியங்கள் / Sentences</button>
 <button class="tab secondary" role="tab" aria-selected="false" data-tab="progress">முன்னேற்றம் / Progress</button>
+<button class="tab secondary" role="tab" aria-selected="false" data-tab="login">🔐 Student Login</button>
+<button class="tab secondary" role="tab" aria-selected="false" data-tab="leaderboard">🏆 Leaderboard</button>
 </div>
 <section id="learn" class="panel">
 <h2>500 தமிழ்–ஆங்கிலச் சொற்கள் / Word practice</h2>
@@ -79,6 +81,21 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <div class="notice" id="progressMessage">முதல் Quiz-ஐ முடித்ததும் உங்கள் முன்னேற்றம் இங்கே தெரியும்.</div>
 <button id="clearProgress" class="secondary" type="button">முன்னேற்றத்தை மீட்டமை / Reset progress</button>
 </section>
+<section id="login" class="panel hidden">
+<h2>🔐 மாணவர் Login / Student Login</h2>
+<p class="muted">Demo login: இந்த prototype-ல் மாணவர் விவரங்கள் இந்த browser-ல் மட்டும் சேமிக்கப்படும். இது பாதுகாப்பான server login அல்ல; உண்மையான பள்ளி கணக்குகளுக்கு backend தேவை.</p>
+<label for="loginName">மாணவர் பெயர் / Student name</label><input id="loginName" autocomplete="username" placeholder="உங்கள் பெயர்">
+<label for="loginClass">வகுப்பு / Class</label><input id="loginClass" placeholder="எ.கா. 12th Standard">
+<label for="loginPin">PIN (4 அல்லது அதற்கு மேற்பட்ட எழுத்துகள்)</label><input id="loginPin" type="password" minlength="4" autocomplete="current-password" placeholder="Demo PIN">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button id="loginBtn" type="button">Login / கணக்கைத் திற</button><button id="logoutBtn" type="button" class="secondary">Logout</button></div>
+<div class="notice" id="loginStatus" aria-live="polite">Login செய்ய உங்கள் பெயர், வகுப்பு, PIN உள்ளிடவும்.</div>
+</section>
+<section id="leaderboard" class="panel hidden">
+<h2>🏆 Leaderboard — அதிக மதிப்பெண் பெற்றவர்கள்</h2>
+<p class="muted">இந்த demo leaderboard இந்த browser-ல் பதிவு செய்யப்பட்ட Quiz முடிவுகளை மட்டுமே காட்டும். எல்லா மாணவர்களுக்கும் பொதுவான leaderboard உருவாக்க online database/backend தேவை.</p>
+<div id="leaderboardList" class="grid"><p class="muted">இன்னும் மதிப்பெண்கள் இல்லை. Login செய்து Quiz முடிக்கவும்.</p></div>
+<button id="refreshLeaderboard" class="secondary" type="button">புதுப்பி / Refresh</button>
+</section>
 <section id="phrases" class="panel hidden">
 <h2>அன்றாட வாக்கியங்கள் / Everyday sentences</h2>
 <label for="level">பயிற்சி வகை / Category</label>
@@ -93,6 +110,7 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <li>கேள்வி மற்றும் விருப்பங்களை ஒலியாகக் கேட்டு பதிலளிக்கும் வசதி.</li>
 <li>Quiz முடித்த எண்ணிக்கை, சமீபத்திய மற்றும் சிறந்த மதிப்பெண்.</li>
 <li>மாணவர் பெயர், வகுப்பு, Quiz வரலாறு உடன் அச்சிடக்கூடிய / பதிவிறக்கக்கூடிய முன்னேற்ற அறிக்கை.</li>
+<li>Demo Student Login மற்றும் இந்த browser-ல் இயங்கும் Leaderboard.</li>
 <li>அன்றாட ஆங்கில வாக்கியங்களின் தமிழ் விளக்கம்.</li>
 <li>சாதனத்தின் browser ஆதரித்தால், ஆங்கிலச் சொற்கள் மற்றும் வாக்கியங்களின் ஒலி உச்சரிப்பு.</li>
 <li>மொபைல் மற்றும் கணினியில் இயங்கும் responsive design.</li>
@@ -1551,6 +1569,8 @@ let qi=0,score=0,answered=false,quizSaved=false;
 document.getElementById("quizSetSelect").addEventListener("change",e=>{stopTimer();questions=quizSets[Number(e.target.value)]||quizSets[0];qi=0;score=0;quizSaved=false;document.getElementById("nextBtn").disabled=false;renderQuestion();});
 const PROGRESS_KEY="learnbridgeProgressV1";
 const PROFILE_KEY="learnbridgeStudentProfileV1";
+const LOGIN_KEY="learnbridgeActiveStudentV1";
+const LEADERBOARD_KEY="learnbridgeLeaderboardV1";
 function getProgress(){try{return JSON.parse(localStorage.getItem(PROGRESS_KEY))||{completed:0,last:null,best:null,history:[]}}catch(e){return {completed:0,last:null,best:null,history:[]}}}
 function getProfile(){try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{name:"",studentClass:""}}catch(e){return {name:"",studentClass:""}}}
 function saveProfile(){const profile={name:document.getElementById("studentName").value.trim(),studentClass:document.getElementById("studentClass").value.trim()};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}return profile;}
@@ -1568,10 +1588,39 @@ function saveQuizResult(){
  if(quizSaved)return;
  const p=getProgress();p.completed+=1;p.last=score;p.best=p.best===null?score:Math.max(p.best,score);
  if(!Array.isArray(p.history))p.history=[];
- p.history.push({date:new Date().toLocaleString(),score:score,total:questions.length});
+ p.history.push({date:new Date().toLocaleString(),score:score,total:questions.length,quiz:Number(document.getElementById("quizSetSelect").value)+1});
  try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(p));}catch(e){}
+ const active=getActiveStudent();
+ const board=getLeaderboard();
+ board.push({name:active?.name||getProfile().name||"Guest Student",studentClass:active?.studentClass||getProfile().studentClass||"—",score:score,total:questions.length,quiz:Number(document.getElementById("quizSetSelect").value)+1,date:new Date().toISOString()});
+ try{localStorage.setItem(LEADERBOARD_KEY,JSON.stringify(board));}catch(e){}
+ renderLeaderboard();
  quizSaved=true;showProgress();
 }
+function getActiveStudent(){try{return JSON.parse(localStorage.getItem(LOGIN_KEY))||null}catch(e){return null}}
+function getLeaderboard(){try{const v=JSON.parse(localStorage.getItem(LEADERBOARD_KEY));return Array.isArray(v)?v:[]}catch(e){return []}}
+function renderLeaderboard(){
+ const entries=getLeaderboard().slice().sort((a,b)=>(b.score/b.total)-(a.score/a.total)||b.score-a.score).slice(0,20);
+ const el=document.getElementById("leaderboardList");
+ if(!entries.length){el.innerHTML='<p class="muted">இன்னும் மதிப்பெண்கள் இல்லை. Quiz முடித்ததும் இங்கே தெரியும்.</p>';return;}
+ el.innerHTML=entries.map((e,i)=>`<article class="card"><h3>${i+1}. ${escapeHTML(e.name)}</h3><p>${escapeHTML(e.studentClass||"—")} · Quiz ${e.quiz}</p><p class="score">${e.score}/${e.total}</p><p class="muted">${new Date(e.date).toLocaleDateString()}</p></article>`).join("");
+}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function updateLoginStatus(){const a=getActiveStudent();document.getElementById("loginStatus").textContent=a?`Login செய்யப்பட்டுள்ளீர்கள்: ${a.name} (${a.studentClass||"வகுப்பு குறிப்பிடப்படவில்லை"}). இந்த browser-ல் மட்டும்.`:"Login செய்ய உங்கள் பெயர், வகுப்பு, PIN உள்ளிடவும்.";}
+document.getElementById("loginBtn").addEventListener("click",()=>{
+ const name=document.getElementById("loginName").value.trim(),studentClass=document.getElementById("loginClass").value.trim(),pin=document.getElementById("loginPin").value;
+ if(!name||!studentClass||pin.length<4){document.getElementById("loginStatus").textContent="பெயர், வகுப்பு மற்றும் குறைந்தது 4 எழுத்துகள் கொண்ட PIN-ஐ உள்ளிடவும்.";return;}
+ // Prototype only: local PIN check, not secure authentication.
+ let accounts={};try{accounts=JSON.parse(localStorage.getItem("learnbridgeDemoAccountsV1"))||{}}catch(e){}
+ const key=name.toLowerCase();
+ if(accounts[key]&&accounts[key].pin!==pin){document.getElementById("loginStatus").textContent="இந்த பெயருக்கு PIN பொருந்தவில்லை. மீண்டும் முயற்சிக்கவும்.";return;}
+ if(!accounts[key])accounts[key]={pin,studentClass};
+ accounts[key].studentClass=studentClass;
+ try{localStorage.setItem("learnbridgeDemoAccountsV1",JSON.stringify(accounts));localStorage.setItem(LOGIN_KEY,JSON.stringify({name,studentClass}));localStorage.setItem(PROFILE_KEY,JSON.stringify({name,studentClass}));}catch(e){}
+ document.getElementById("studentName").value=name;document.getElementById("studentClass").value=studentClass;updateLoginStatus();showProgress();
+});
+document.getElementById("logoutBtn").addEventListener("click",()=>{try{localStorage.removeItem(LOGIN_KEY)}catch(e){}updateLoginStatus();});
+document.getElementById("refreshLeaderboard").addEventListener("click",renderLeaderboard);
 let timerInterval=null,secondsLeft=20;
 function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
 function startTimer(){stopTimer();secondsLeft=20;const display=document.getElementById("timerDisplay");const enabled=document.getElementById("timedMode").checked;display.textContent=enabled?`⏱️ நேரம்: ${secondsLeft}s`:"⏱️ நேரம்: OFF";if(!enabled)return;timerInterval=setInterval(()=>{if(answered){stopTimer();return;}secondsLeft--;display.textContent=`⏱️ நேரம்: ${secondsLeft}s`;if(secondsLeft<=0){stopTimer();answered=true;document.querySelectorAll("#options button").forEach(b=>b.disabled=true);document.getElementById("feedback").textContent=`நேரம் முடிந்தது! சரியான விடை: ${questions[qi].ans}`;document.getElementById("nextBtn").focus();}},1000);}
@@ -1610,7 +1659,7 @@ document.getElementById("printReport").addEventListener("click",()=>{const repor
 document.getElementById("downloadReport").addEventListener("click",()=>{const blob=new Blob(["\ufeff"+makeReport()],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="LearnBridge_Student_Progress_Report.txt";a.click();URL.revokeObjectURL(a.href);});
 
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>{x.setAttribute("aria-selected",String(x===t));x.classList.toggle("secondary",x!==t)});document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!==t.dataset.tab));}));
-renderQuestion();renderPhrases();showProgress();
+renderQuestion();renderPhrases();showProgress();updateLoginStatus();renderLeaderboard();
 if("speechSynthesis" in window){loadVoices();window.speechSynthesis.onvoiceschanged=loadVoices;}
 </script>
 </body></html>
