@@ -61,7 +61,15 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 </section>
 <section id="progress" class="panel hidden">
 <h2>என் முன்னேற்றம் / My progress</h2>
-<p class="muted">இந்தச் சாதனத்தின் browser-ல் மட்டும் மதிப்பெண்கள் சேமிக்கப்படும்.</p>
+<p class="muted">இந்தச் சாதனத்தின் browser-ல் மட்டும் மதிப்பெண்கள் சேமிக்கப்படும். மாணவர் விவரங்களை நிரப்பி அறிக்கையை அச்சிடலாம் அல்லது பதிவிறக்கலாம்.</p>
+<div class="grid">
+ <div><label for="studentName">மாணவர் பெயர் / Student name</label><input id="studentName" placeholder="உங்கள் பெயர்"></div>
+ <div><label for="studentClass">வகுப்பு / Class</label><input id="studentClass" placeholder="எ.கா. 12th Standard"></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+ <button id="printReport" type="button">அறிக்கையை அச்சிடு / Print report</button>
+ <button id="downloadReport" type="button" class="secondary">அறிக்கையைப் பதிவிறக்கு / Download report</button>
+</div>
 <div class="grid">
   <article class="card"><h3>முடித்த Quiz-கள்</h3><p class="score" id="completedCount">0</p></article>
   <article class="card"><h3>சமீபத்திய மதிப்பெண்</h3><p class="score" id="lastScore">—</p></article>
@@ -82,6 +90,7 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <li>100 தமிழ்–ஆங்கிலச் சொற்கள், தேடல் வசதி மற்றும் பொருள்.</li>
 <li>பல்தேர்வு Quiz மற்றும் உடனடி feedback.</li>
 <li>Quiz முடித்த எண்ணிக்கை, சமீபத்திய மற்றும் சிறந்த மதிப்பெண்.</li>
+<li>மாணவர் பெயர், வகுப்பு, Quiz வரலாறு உடன் அச்சிடக்கூடிய / பதிவிறக்கக்கூடிய முன்னேற்ற அறிக்கை.</li>
 <li>அன்றாட ஆங்கில வாக்கியங்களின் தமிழ் விளக்கம்.</li>
 <li>சாதனத்தின் browser ஆதரித்தால், ஆங்கிலச் சொற்கள் மற்றும் வாக்கியங்களின் ஒலி உச்சரிப்பு.</li>
 <li>மொபைல் மற்றும் கணினியில் இயங்கும் responsive design.</li>
@@ -246,17 +255,25 @@ document.getElementById("wordSearch").addEventListener("input",renderWords);
 document.getElementById("wordCards").addEventListener("click",e=>{const b=e.target.closest("[data-speak]");if(b)speakEnglish(b.dataset.speak);});
 let qi=0,score=0,answered=false,quizSaved=false;
 const PROGRESS_KEY="learnbridgeProgressV1";
-function getProgress(){try{return JSON.parse(localStorage.getItem(PROGRESS_KEY))||{completed:0,last:null,best:null}}catch(e){return {completed:0,last:null,best:null}}}
+const PROFILE_KEY="learnbridgeStudentProfileV1";
+function getProgress(){try{return JSON.parse(localStorage.getItem(PROGRESS_KEY))||{completed:0,last:null,best:null,history:[]}}catch(e){return {completed:0,last:null,best:null,history:[]}}}
+function getProfile(){try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{name:"",studentClass:""}}catch(e){return {name:"",studentClass:""}}}
+function saveProfile(){const profile={name:document.getElementById("studentName").value.trim(),studentClass:document.getElementById("studentClass").value.trim()};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}return profile;}
 function showProgress(){
  const p=getProgress();
  document.getElementById("completedCount").textContent=p.completed;
  document.getElementById("lastScore").textContent=p.last===null?"—":`${p.last}/${questions.length}`;
  document.getElementById("bestScore").textContent=p.best===null?"—":`${p.best}/${questions.length}`;
  document.getElementById("progressMessage").textContent=p.completed?`நீங்கள் ${p.completed} Quiz(கள்) முடித்துள்ளீர்கள். தொடர்ந்து பயிற்சி செய்யுங்கள்!`:"முதல் Quiz-ஐ முடித்ததும் உங்கள் முன்னேற்றம் இங்கே தெரியும்.";
+ const profile=getProfile();
+ if(document.activeElement!==document.getElementById("studentName"))document.getElementById("studentName").value=profile.name;
+ if(document.activeElement!==document.getElementById("studentClass"))document.getElementById("studentClass").value=profile.studentClass;
 }
 function saveQuizResult(){
  if(quizSaved)return;
  const p=getProgress();p.completed+=1;p.last=score;p.best=p.best===null?score:Math.max(p.best,score);
+ if(!Array.isArray(p.history))p.history=[];
+ p.history.push({date:new Date().toLocaleString(),score:score,total:questions.length});
  try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(p));}catch(e){}
  quizSaved=true;showProgress();
 }
@@ -275,6 +292,22 @@ function renderPhrases(){document.getElementById("phraseCards").innerHTML=phrase
 document.getElementById("level").addEventListener("change",renderPhrases);
 document.getElementById("phraseCards").addEventListener("click",e=>{const b=e.target.closest("[data-speak]");if(b)speakEnglish(b.dataset.speak);});
 document.getElementById("clearProgress").addEventListener("click",()=>{if(confirm("சேமித்துள்ள முன்னேற்றத்தை மீட்டமைக்கவா?")){try{localStorage.removeItem(PROGRESS_KEY)}catch(e){}showProgress()}});
+document.getElementById("studentName").addEventListener("change",saveProfile);
+document.getElementById("studentClass").addEventListener("change",saveProfile);
+function makeReport(){const p=getProgress(),profile=saveProfile();const history=Array.isArray(p.history)?p.history:[];return `LearnBridge — மாணவர் முன்னேற்ற அறிக்கை / Student Progress Report
+மாணவர் பெயர்: ${profile.name||"குறிப்பிடப்படவில்லை"}
+வகுப்பு: ${profile.studentClass||"குறிப்பிடப்படவில்லை"}
+அறிக்கை தேதி: ${new Date().toLocaleDateString()}
+முடித்த Quiz-கள்: ${p.completed||0}
+சமீபத்திய மதிப்பெண்: ${p.last===null?"இல்லை":p.last+"/"+questions.length}
+சிறந்த மதிப்பெண்: ${p.best===null?"இல்லை":p.best+"/"+questions.length}
+
+Quiz வரலாறு:
+${history.length?history.map((h,i)=>`${i+1}. ${h.date} — ${h.score}/${h.total}`).join("\n"):"இன்னும் Quiz முடிக்கப்படவில்லை."}
+
+குறிப்பு: இந்த அறிக்கை இந்த browser-ல் சேமிக்கப்பட்ட முன்னேற்றத்தை மட்டுமே காட்டுகிறது.`;}
+document.getElementById("printReport").addEventListener("click",()=>{const report=makeReport();const w=window.open("","_blank");if(!w){alert("Print window திறக்கப்படவில்லை. Browser pop-up அனுமதிக்கவும்.");return;}w.document.write("<!doctype html><html lang='ta'><meta charset='utf-8'><title>LearnBridge Report</title><body style='font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.7;padding:24px'>"+report.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</body></html>");w.document.close();w.focus();w.print();});
+document.getElementById("downloadReport").addEventListener("click",()=>{const blob=new Blob(["\ufeff"+makeReport()],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="LearnBridge_Student_Progress_Report.txt";a.click();URL.revokeObjectURL(a.href);});
 
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>{x.setAttribute("aria-selected",String(x===t));x.classList.toggle("secondary",x!==t)});document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!==t.dataset.tab));}));
 renderQuestion();renderPhrases();showProgress();
