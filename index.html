@@ -11,7 +11,8 @@ header{background:linear-gradient(120deg,#183153,#2563eb);color:white;padding:24
 .wrap{max-width:900px;margin:auto;padding:0 16px}h1{margin:0;font-size:clamp(1.5rem,4vw,2.2rem)}header p{margin:8px 0 0;color:#e6efff}
 main{padding:20px 0 40px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 button,select,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:white;font-weight:650}
-button.secondary{background:white;color:var(--navy);border:1px solid var(--line)}button:focus,input:focus,select:focus{outline:3px solid #93c5fd;outline-offset:2px}
+button.secondary{background:white;color:var(--navy);border:1px solid var(--line)}
+button.speak{margin:6px 6px 0 0;padding:7px 10px;font-size:.92rem;background:#0f766e}button.speak.secondary{background:white;color:#0f766e;border:1px solid #99d5ce}.speech-status{font-size:.9rem;color:var(--muted);margin-top:8px}button:focus,input:focus,select:focus{outline:3px solid #93c5fd;outline-offset:2px}
 .tab[aria-selected="true"]{background:var(--navy);color:white}
 .panel,.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 14px #14213d08}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -38,7 +39,10 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 </div>
 <section id="learn" class="panel">
 <h2>இன்றைய சொற்கள் / Word practice</h2>
-<p class="muted">ஒரு சொல்லைப் பார்த்து அதன் தமிழ் பொருளைக் கற்றுக்கொள்ளுங்கள்.</p>
+<p class="muted">ஒரு சொல்லைப் பார்த்து அதன் தமிழ் பொருளைக் கற்றுக்கொள்ளுங்கள். 🔊 பொத்தானை அழுத்தி ஆங்கில உச்சரிப்பைக் கேளுங்கள்.</p><p id="speechStatus" class="speech-status" aria-live="polite">மென்மையான பெண் குரலைத் தேர்வு செய்து 🔊 பொத்தானை அழுத்தவும்.</p>
+<label for="voiceSelect">Voice / குரல் தேர்வு</label>
+<select id="voiceSelect" aria-label="English voice"><option value="">கிடைக்கும் குரல்களை ஏற்றுகிறது…</option></select>
+<div class="muted" style="font-size:.9rem;margin-top:6px">குரல்கள் உங்கள் browser மற்றும் சாதனத்தைப் பொறுத்து மாறலாம். பெண் குரல் கிடைத்தால் தானாகத் தேர்வு செய்யப்படும்.</div>
 <div class="grid" id="wordCards"></div>
 </section>
 <section id="quiz" class="panel hidden">
@@ -76,6 +80,7 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <li>பல்தேர்வு Quiz மற்றும் உடனடி feedback.</li>
 <li>Quiz முடித்த எண்ணிக்கை, சமீபத்திய மற்றும் சிறந்த மதிப்பெண்.</li>
 <li>அன்றாட ஆங்கில வாக்கியங்களின் தமிழ் விளக்கம்.</li>
+<li>சாதனத்தின் browser ஆதரித்தால், ஆங்கிலச் சொற்கள் மற்றும் வாக்கியங்களின் ஒலி உச்சரிப்பு.</li>
 <li>மொபைல் மற்றும் கணினியில் இயங்கும் responsive design.</li>
 </ul>
 <p class="muted">இது ஆரம்ப மாதிரி. இணைய இணைப்பு அல்லது login தேவையில்லை. முன்னேற்றம் browser-ன் local storage-ல் இந்தச் சாதனத்தில் மட்டும் சேமிக்கப்படும்; வேறு சாதனத்துக்கு தானாகப் பகிரப்படாது.</p>
@@ -103,7 +108,38 @@ const phrases={
  daily:[["Good morning.","காலை வணக்கம்."],["Could you please help me?","தயவுசெய்து எனக்கு உதவ முடியுமா?"],["Where is the bus stop?","பேருந்து நிறுத்தம் எங்கே?"],["I don't understand.","எனக்குப் புரியவில்லை."]],
  kind:[["Please be kind to others.","தயவுசெய்து மற்றவர்களிடம் அன்பாக இருங்கள்."],["We should keep our school clean.","நாம் நமது பள்ளியைச் சுத்தமாக வைத்திருக்க வேண்டும்."],["Sharing is caring.","பகிர்ந்து கொள்வது அக்கறையைக் காட்டுகிறது."],["Never give up learning.","கற்றலை ஒருபோதும் கைவிடாதீர்கள்."]]
 };
-document.getElementById("wordCards").innerHTML=words.map(w=>`<article class="card"><div class="word">${w.en}</div><div class="ta">${w.ta}</div><p><b>Example:</b> ${w.ex}<br><span class="muted">${w.meaning}</span></p></article>`).join("");
+let availableVoices=[];
+function voiceLooksFemale(v){return /female|samantha|jenny|aria|ava|zira|susan|michelle|karen| victoria|moira|tessa|fiona|google us english/i.test(v.name||"");}
+function loadVoices(){
+ const select=document.getElementById("voiceSelect");
+ if(!("speechSynthesis" in window)){select.innerHTML='<option value="">இந்த browser-ல் voice வசதி இல்லை</option>';return;}
+ availableVoices=window.speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang));
+ if(!availableVoices.length){select.innerHTML='<option value="">English voice கிடைக்கவில்லை</option>';return;}
+ select.innerHTML=availableVoices.map((v,i)=>`<option value="${i}">${v.name} (${v.lang})${voiceLooksFemale(v)?' — பெண் குரல்':''}</option>`).join("");
+ const preferred=availableVoices.findIndex(voiceLooksFemale);
+ const usFemale=availableVoices.findIndex(v=>voiceLooksFemale(v)&&/en[-_]US/i.test(v.lang));
+ select.value=String(usFemale>=0?usFemale:preferred>=0?preferred:Math.max(0,availableVoices.findIndex(v=>/en[-_]US/i.test(v.lang))));
+}
+function speakEnglish(text){
+ const status=document.getElementById("speechStatus");
+ if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
+   status.textContent="இந்த browser-ல் text-to-speech ஆதரவு இல்லை. Chrome அல்லது Edge-ல் முயற்சி செய்யவும்.";return;
+ }
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ const selectedIndex=Number(document.getElementById("voiceSelect").value);
+ const chosen=availableVoices[selectedIndex];
+ if(chosen){utterance.voice=chosen;utterance.lang=chosen.lang;}else{utterance.lang="en-US";}
+ utterance.rate=0.82; // சற்று மெதுவான, மென்மையான வேகம்
+ utterance.pitch=1.12; // ஆதரவு இருந்தால் சற்று உயர்ந்த pitch
+ utterance.volume=1;
+ utterance.onstart=()=>{status.textContent=`இப்போது ஒலிக்கிறது: ${text}`;};
+ utterance.onend=()=>{status.textContent=`முடிந்தது: ${text}`;};
+ utterance.onerror=()=>{status.textContent="ஒலியை இயக்க முடியவில்லை. சாதனத்தின் ஒலி அமைப்பைச் சரிபார்க்கவும்.";};
+ window.speechSynthesis.speak(utterance);
+}
+document.getElementById("wordCards").innerHTML=words.map(w=>`<article class="card"><div class="word">${w.en}</div><div class="ta">${w.ta}</div><button type="button" class="speak" data-speak="${w.en}">🔊 சொல்லைக் கேள்</button><p><b>Example:</b> ${w.ex}<br><span class="muted">${w.meaning}</span></p><button type="button" class="speak secondary" data-speak="${w.ex}">🔊 வாக்கியத்தைக் கேள்</button></article>`).join("");
+document.getElementById("wordCards").addEventListener("click",e=>{const b=e.target.closest("[data-speak]");if(b)speakEnglish(b.dataset.speak);});
 let qi=0,score=0,answered=false,quizSaved=false;
 const PROGRESS_KEY="learnbridgeProgressV1";
 function getProgress(){try{return JSON.parse(localStorage.getItem(PROGRESS_KEY))||{completed:0,last:null,best:null}}catch(e){return {completed:0,last:null,best:null}}}
@@ -131,11 +167,13 @@ function renderQuestion(){
 function choose(value,btn){if(answered)return;answered=true;const q=questions[qi];const ok=value===q.ans;if(ok)score++;btn.classList.add(ok?"correct":"wrong");[...document.querySelectorAll("#options button")].forEach(b=>{if(b.textContent===q.ans)b.classList.add("correct");b.disabled=true;});document.getElementById("feedback").innerHTML=`${ok?'<span class="success">சரியான விடை!</span>':'சரியான விடை: <b>'+q.ans+'</b>'}<br>${q.why}`;document.getElementById("score").textContent=`மதிப்பெண்: ${score} / ${questions.length}`;}
 document.getElementById("nextBtn").addEventListener("click",()=>{if(qi<questions.length-1){qi++;renderQuestion()}else{saveQuizResult();document.getElementById("question").textContent=`Quiz முடிந்தது! உங்கள் மதிப்பெண் ${score}/${questions.length}.`;document.getElementById("options").innerHTML="";document.getElementById("feedback").textContent=score>=4?"நன்று! மீண்டும் பயிற்சி செய்து முன்னேறுங்கள்.":"பரவாயில்லை! சொற்கள் பகுதியைப் படித்து மீண்டும் முயற்சி செய்யுங்கள்.";document.getElementById("nextBtn").disabled=true;}});
 document.getElementById("restartBtn").addEventListener("click",()=>{qi=0;score=0;document.getElementById("nextBtn").disabled=false;renderQuestion()});
-function renderPhrases(){document.getElementById("phraseCards").innerHTML=phrases[document.getElementById("level").value].map(p=>`<article class="card"><h3>${p[0]}</h3><div class="ta">${p[1]}</div></article>`).join("")}
+function renderPhrases(){document.getElementById("phraseCards").innerHTML=phrases[document.getElementById("level").value].map(p=>`<article class="card"><h3>${p[0]}</h3><div class="ta">${p[1]}</div><button type="button" class="speak" data-speak="${p[0]}">🔊 வாக்கியத்தைக் கேள்</button></article>`).join("")}
 document.getElementById("level").addEventListener("change",renderPhrases);
+document.getElementById("phraseCards").addEventListener("click",e=>{const b=e.target.closest("[data-speak]");if(b)speakEnglish(b.dataset.speak);});
 document.getElementById("clearProgress").addEventListener("click",()=>{if(confirm("சேமித்துள்ள முன்னேற்றத்தை மீட்டமைக்கவா?")){try{localStorage.removeItem(PROGRESS_KEY)}catch(e){}showProgress()}});
 
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>{x.setAttribute("aria-selected",String(x===t));x.classList.toggle("secondary",x!==t)});document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!==t.dataset.tab));}));
 renderQuestion();renderPhrases();showProgress();
+if("speechSynthesis" in window){loadVoices();window.speechSynthesis.onvoiceschanged=loadVoices;}
 </script>
 </body></html>
