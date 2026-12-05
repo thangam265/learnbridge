@@ -49,7 +49,8 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <div class="grid" id="wordCards"></div>
 </section>
 <section id="quiz" class="panel hidden">
-<h2>பெரிய பயிற்சித் தேர்வு / 40-question practice quiz • Timer + Listening</h2>
+<h2>10 கேள்விகள் கொண்ட பயிற்சித் தேர்வு / 10-question practice quiz • Timer + Listening</h2>
+<label for="quizSetSelect">Quiz தேர்வு / Choose a quiz</label><select id="quizSetSelect"><option value="0">Quiz 1 — கேள்விகள் 1–10</option><option value="1">Quiz 2 — கேள்விகள் 11–20</option><option value="2">Quiz 3 — கேள்விகள் 21–30</option><option value="3">Quiz 4 — கேள்விகள் 31–40</option><option value="4">Quiz 5 — கேள்விகள் 41–50</option><option value="5">Quiz 6 — கேள்விகள் 51–60</option><option value="6">Quiz 7 — கேள்விகள் 61–70</option><option value="7">Quiz 8 — கேள்விகள் 71–80</option></select><p class="muted">மொத்தம் 8 தனித்தனி Quiz-கள். ஒவ்வொரு Quiz-லும் 10 கேள்விகள் மட்டுமே; மொத்தம் 80 கேள்விகள். வேண்டிய Quiz-ஐத் தேர்ந்தெடுக்கலாம்.</p>
 <div class="grid"><div><p id="questionCount" class="muted">கேள்வி 1</p></div><div><p class="score" id="timerDisplay">⏱️ நேரம்: 20s</p></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button id="listenQuestion" class="speak" type="button">🔊 கேள்வியைக் கேள்</button><label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:500"><input id="timedMode" type="checkbox" checked style="width:auto"> நேரத்துடன் Quiz (20 வினாடிகள்)</label></div>
 <h3 id="question">“Book” என்பதன் தமிழ் பொருள் என்ன?</h3>
 <div id="options" class="options"></div>
@@ -603,48 +604,905 @@ const words=[
 {en:'New',ta:'புதிய'},
 {en:'News',ta:'செய்தி'}
 ];
-const questions=[
- {q:"“Apple” என்பதன் தமிழ் பொருள் என்ன?",opts:["ஆப்பிள்", "வாழைப்பழம்", "மாம்பழம்", "திராட்சை"],ans:"ஆப்பிள்",why:"Apple = ஆப்பிள்."},
- {q:"“தண்ணீர்” என்பதற்கான English word எது?",opts:["Water", "Bread", "Milk", "Rice"],ans:"Water",why:"தண்ணீர் = Water."},
- {q:"“School” என்பதன் தமிழ் பொருள் என்ன?",opts:["வீடு", "பள்ளி", "கடை", "மருத்துவமனை"],ans:"பள்ளி",why:"School = பள்ளி."},
- {q:"“நண்பர்” என்பதற்கான English word எது?",opts:["Teacher", "Friend", "Parent", "Student"],ans:"Friend",why:"நண்பர் = Friend."},
- {q:"“Thank you” என்பதன் தமிழ் பொருள் என்ன?",opts:["மன்னிக்கவும்", "வணக்கம்", "நன்றி", "பரவாயில்லை"],ans:"நன்றி",why:"Thank you = நன்றி."},
- {q:"“புத்தகம்” என்பதற்கான English word எது?",opts:["Book", "Bag", "Pen", "Desk"],ans:"Book",why:"புத்தகம் = Book."},
- {q:"“Good morning” என்பதன் பொருள் என்ன?",opts:["இனிய இரவு", "காலை வணக்கம்", "மாலை வணக்கம்", "பிறகு சந்திப்போம்"],ans:"காலை வணக்கம்",why:"Good morning = காலை வணக்கம்."},
- {q:"“I am happy.” என்பதன் தமிழ் பொருள் என்ன?",opts:["நான் சோகமாக இருக்கிறேன்.", "நான் பசியாக இருக்கிறேன்.", "நான் மகிழ்ச்சியாக இருக்கிறேன்.", "நான் தூங்குகிறேன்."],ans:"நான் மகிழ்ச்சியாக இருக்கிறேன்.",why:"I am happy = நான் மகிழ்ச்சியாக இருக்கிறேன்."},
- {q:"“Run” என்பதன் தமிழ் பொருள் என்ன?",opts:["ஓடு", "உட்கார்", "எழுது", "படி"],ans:"ஓடு",why:"Run = ஓடு."},
- {q:"“வீடு” என்பதற்கான English word எது?",opts:["House", "Horse", "Hospital", "Garden"],ans:"House",why:"வீடு = House."},
- {q:"“Please” என்பதன் தமிழ் பொருள் என்ன?",opts:["தயவுசெய்து", "நன்றி", "விடைபெறுகிறேன்", "ஆம்"],ans:"தயவுசெய்து",why:"Please = தயவுசெய்து."},
- {q:"“Teacher” என்பதன் தமிழ் பொருள் என்ன?",opts:["மாணவர்", "ஆசிரியர்", "மருத்துவர்", "விவசாயி"],ans:"ஆசிரியர்",why:"Teacher = ஆசிரியர்."},
- {q:"“நான் படிக்கிறேன்.” என்பதற்கான English sentence எது?",opts:["I am reading.", "I am running.", "I am eating.", "I am sleeping."],ans:"I am reading.",why:"I am reading = நான் படிக்கிறேன்."},
- {q:"“Big” என்பதன் எதிர்ச்சொல் எது?",opts:["Tall", "Small", "Long", "Fast"],ans:"Small",why:"Big என்பதன் எதிர்ச்சொல் Small."},
- {q:"“Hot” என்பதன் எதிர்ச்சொல் எது?",opts:["Warm", "Cold", "Dry", "Bright"],ans:"Cold",why:"Hot என்பதன் எதிர்ச்சொல் Cold."},
- {q:"“One, two, ___” அடுத்த எண் எது?",opts:["Four", "Five", "Three", "Six"],ans:"Three",why:"One, two, three."},
- {q:"“Cat” என்பதன் தமிழ் பொருள் என்ன?",opts:["நாய்", "பூனை", "பசு", "ஆடு"],ans:"பூனை",why:"Cat = பூனை."},
- {q:"“மரம்” என்பதற்கான English word எது?",opts:["Tree", "Flower", "Leaf", "Root"],ans:"Tree",why:"மரம் = Tree."},
- {q:"“I drink water.” என்பதன் பொருள் என்ன?",opts:["நான் தண்ணீர் குடிக்கிறேன்.", "நான் உணவு சாப்பிடுகிறேன்.", "நான் புத்தகம் படிக்கிறேன்.", "நான் ஓடுகிறேன்."],ans:"நான் தண்ணீர் குடிக்கிறேன்.",why:"I drink water = நான் தண்ணீர் குடிக்கிறேன்."},
- {q:"“Thank you” என்று சொன்னால் பொருத்தமான பதில் எது?",opts:["You are welcome.", "Good night.", "I am sorry.", "Good morning."],ans:"You are welcome.",why:"Thank you என்பதற்கு You are welcome என்று பதிலளிக்கலாம்."},
- {q:"“மன்னிக்கவும்” என்பதற்கான English phrase எது?",opts:["Excuse me / Sorry", "Good night", "Well done", "See you"],ans:"Excuse me / Sorry",why:"மன்னிக்கவும் = Sorry / Excuse me (சூழலைப் பொறுத்து)."},
- {q:"“Eat” என்பதன் தமிழ் பொருள் என்ன?",opts:["குடி", "சாப்பிடு", "எழுது", "கேள்"],ans:"சாப்பிடு",why:"Eat = சாப்பிடு."},
- {q:"“Write” என்பதன் தமிழ் பொருள் என்ன?",opts:["எழுது", "பேசு", "கேள்", "விளையாடு"],ans:"எழுது",why:"Write = எழுது."},
- {q:"“நான் ஒரு மாணவன் / மாணவி.” என்பதற்கான English sentence எது?",opts:["I am a student.", "I am a teacher.", "I am a doctor.", "I am a farmer."],ans:"I am a student.",why:"I am a student = நான் ஒரு மாணவன் / மாணவி."},
- {q:"“She is my mother.” என்பதன் தமிழ் பொருள் என்ன?",opts:["அவர் என் சகோதரி.", "அவர் என் அம்மா.", "அவர் என் தோழி.", "அவர் என் ஆசிரியர்."],ans:"அவர் என் அம்மா.",why:"She is my mother = அவர் என் அம்மா."},
- {q:"“Fast” என்பதன் தமிழ் பொருள் என்ன?",opts:["மெதுவாக", "வேகமாக", "உயரமாக", "அமைதியாக"],ans:"வேகமாக",why:"Fast = வேகமாக."},
- {q:"“Clean” என்பதன் எதிர்ச்சொல் எது?",opts:["Neat", "Dirty", "Fresh", "Clear"],ans:"Dirty",why:"Clean என்பதன் எதிர்ச்சொல் Dirty."},
- {q:"“காலை” என்பதற்கான English word எது?",opts:["Morning", "Evening", "Night", "Afternoon"],ans:"Morning",why:"காலை = Morning."},
- {q:"“Where are you?” என்பதன் தமிழ் பொருள் என்ன?",opts:["நீங்கள் யார்?", "நீங்கள் எங்கே இருக்கிறீர்கள்?", "நீங்கள் எப்போது வருவீர்கள்?", "நீங்கள் எப்படி இருக்கிறீர்கள்?"],ans:"நீங்கள் எங்கே இருக்கிறீர்கள்?",why:"Where are you? = நீங்கள் எங்கே இருக்கிறீர்கள்?"},
- {q:"“I don’t understand.” என்பதன் பொருள் என்ன?",opts:["எனக்குப் புரியவில்லை.", "எனக்கு அது பிடிக்கும்.", "எனக்கு உதவி வேண்டும்.", "நான் புரிந்துகொண்டேன்."],ans:"எனக்குப் புரியவில்லை.",why:"I don’t understand = எனக்குப் புரியவில்லை."},
- {q:"“வாசி” என்பதற்கான English word எது?",opts:["Read", "Speak", "Listen", "Draw"],ans:"Read",why:"Read = வாசி / படி."},
- {q:"“Listen” என்பதன் தமிழ் பொருள் என்ன?",opts:["பார்", "கேள்", "ஓடு", "சிரி"],ans:"கேள்",why:"Listen = கவனமாகக் கேள்."},
- {q:"“பால்” என்பதற்கான English word எது?",opts:["Juice", "Water", "Milk", "Tea"],ans:"Milk",why:"பால் = Milk."},
- {q:"“Good night” எப்போது பொதுவாகச் சொல்லப்படும்?",opts:["காலை", "இரவு உறங்கச் செல்லும்போது", "மதிய உணவின்போது", "பள்ளிக்குச் செல்லும்போது"],ans:"இரவு உறங்கச் செல்லும்போது",why:"Good night என்பது இரவில் விடைபெறும்போது அல்லது உறங்கச் செல்லும்போது கூறப்படும்."},
- {q:"“They are playing.” என்பதன் தமிழ் பொருள் என்ன?",opts:["அவர்கள் படிக்கிறார்கள்.", "அவர்கள் விளையாடுகிறார்கள்.", "அவர்கள் சாப்பிடுகிறார்கள்.", "அவர்கள் தூங்குகிறார்கள்."],ans:"அவர்கள் விளையாடுகிறார்கள்.",why:"They are playing = அவர்கள் விளையாடுகிறார்கள்."},
- {q:"“Beautiful” என்பதன் தமிழ் பொருள் என்ன?",opts:["அழகான", "கோபமான", "சோர்வான", "பசியான"],ans:"அழகான",why:"Beautiful = அழகான."},
- {q:"“பூ” என்பதற்கான English word எது?",opts:["Fruit", "Flower", "Tree", "Seed"],ans:"Flower",why:"பூ = Flower."},
- {q:"“Open the door.” என்பதன் தமிழ் பொருள் என்ன?",opts:["கதவை மூடு.", "கதவைத் திற.", "ஜன்னலைத் திற.", "உட்கார்."],ans:"கதவைத் திற.",why:"Open the door = கதவைத் திற."},
- {q:"“I have two eyes.” என்பதன் பொருள் என்ன?",opts:["எனக்கு இரண்டு காதுகள் உள்ளன.", "எனக்கு இரண்டு கண்கள் உள்ளன.", "எனக்கு இரண்டு கைகள் உள்ளன.", "எனக்கு இரண்டு கால்கள் உள்ளன."],ans:"எனக்கு இரண்டு கண்கள் உள்ளன.",why:"I have two eyes = எனக்கு இரண்டு கண்கள் உள்ளன."},
- {q:"“Sunday” என்பது வாரத்தின் எந்த நாள்?",opts:["திங்கள்", "வெள்ளி", "ஞாயிறு", "செவ்வாய்"],ans:"ஞாயிறு",why:"Sunday = ஞாயிற்றுக்கிழமை."}
+const quizSets=[
+ [
+  {
+   "q": "“Apple” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "ஆப்பிள்",
+    "வாழைப்பழம்",
+    "மாம்பழம்",
+    "திராட்சை"
+   ],
+   "ans": "ஆப்பிள்",
+   "why": "Apple = ஆப்பிள்."
+  },
+  {
+   "q": "“தண்ணீர்” என்பதற்கான English word எது?",
+   "opts": [
+    "Water",
+    "Bread",
+    "Milk",
+    "Rice"
+   ],
+   "ans": "Water",
+   "why": "தண்ணீர் = Water."
+  },
+  {
+   "q": "“School” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "வீடு",
+    "பள்ளி",
+    "கடை",
+    "மருத்துவமனை"
+   ],
+   "ans": "பள்ளி",
+   "why": "School = பள்ளி."
+  },
+  {
+   "q": "“நண்பர்” என்பதற்கான English word எது?",
+   "opts": [
+    "Teacher",
+    "Friend",
+    "Parent",
+    "Student"
+   ],
+   "ans": "Friend",
+   "why": "நண்பர் = Friend."
+  },
+  {
+   "q": "“Thank you” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "மன்னிக்கவும்",
+    "வணக்கம்",
+    "நன்றி",
+    "பரவாயில்லை"
+   ],
+   "ans": "நன்றி",
+   "why": "Thank you = நன்றி."
+  },
+  {
+   "q": "“புத்தகம்” என்பதற்கான English word எது?",
+   "opts": [
+    "Book",
+    "Bag",
+    "Pen",
+    "Desk"
+   ],
+   "ans": "Book",
+   "why": "புத்தகம் = Book."
+  },
+  {
+   "q": "“Good morning” என்பதன் பொருள் என்ன?",
+   "opts": [
+    "இனிய இரவு",
+    "காலை வணக்கம்",
+    "மாலை வணக்கம்",
+    "பிறகு சந்திப்போம்"
+   ],
+   "ans": "காலை வணக்கம்",
+   "why": "Good morning = காலை வணக்கம்."
+  },
+  {
+   "q": "“I am happy.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "நான் சோகமாக இருக்கிறேன்.",
+    "நான் பசியாக இருக்கிறேன்.",
+    "நான் மகிழ்ச்சியாக இருக்கிறேன்.",
+    "நான் தூங்குகிறேன்."
+   ],
+   "ans": "நான் மகிழ்ச்சியாக இருக்கிறேன்.",
+   "why": "I am happy = நான் மகிழ்ச்சியாக இருக்கிறேன்."
+  },
+  {
+   "q": "“Run” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "ஓடு",
+    "உட்கார்",
+    "எழுது",
+    "படி"
+   ],
+   "ans": "ஓடு",
+   "why": "Run = ஓடு."
+  },
+  {
+   "q": "“வீடு” என்பதற்கான English word எது?",
+   "opts": [
+    "House",
+    "Horse",
+    "Hospital",
+    "Garden"
+   ],
+   "ans": "House",
+   "why": "வீடு = House."
+  }
+ ],
+ [
+  {
+   "q": "“நன்றி” என்பதற்கான English phrase எது?",
+   "opts": [
+    "Thank you",
+    "Good night",
+    "Excuse me",
+    "See you"
+   ],
+   "ans": "Thank you",
+   "why": "நன்றி = Thank you."
+  },
+  {
+   "q": "“Teacher” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "மருத்துவர்",
+    "ஆசிரியர்",
+    "விவசாயி",
+    "ஓட்டுநர்"
+   ],
+   "ans": "ஆசிரியர்",
+   "why": "Teacher = ஆசிரியர்."
+  },
+  {
+   "q": "“பால்” என்பதற்கான English word எது?",
+   "opts": [
+    "Juice",
+    "Water",
+    "Milk",
+    "Tea"
+   ],
+   "ans": "Milk",
+   "why": "பால் = Milk."
+  },
+  {
+   "q": "“Open the door.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "கதவை மூடு.",
+    "கதவைத் திற.",
+    "ஜன்னலைத் திற.",
+    "உட்காரு."
+   ],
+   "ans": "கதவைத் திற.",
+   "why": "Open the door = கதவைத் திற."
+  },
+  {
+   "q": "“Big” என்பதன் எதிர்ச்சொல் எது?",
+   "opts": [
+    "Tall",
+    "Small",
+    "Long",
+    "Wide"
+   ],
+   "ans": "Small",
+   "why": "Big = பெரிய; Small = சிறிய."
+  },
+  {
+   "q": "“அம்மா” என்பதற்கான English word எது?",
+   "opts": [
+    "Aunt",
+    "Sister",
+    "Mother",
+    "Daughter"
+   ],
+   "ans": "Mother",
+   "why": "அம்மா = Mother."
+  },
+  {
+   "q": "“Please” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "தயவுசெய்து",
+    "விரைவாக",
+    "நேற்று",
+    "மீண்டும்"
+   ],
+   "ans": "தயவுசெய்து",
+   "why": "Please = தயவுசெய்து."
+  },
+  {
+   "q": "“I go to school.” என்பதன் பொருள் என்ன?",
+   "opts": [
+    "நான் வீட்டில் இருக்கிறேன்.",
+    "நான் பள்ளிக்குச் செல்கிறேன்.",
+    "நான் விளையாடுகிறேன்.",
+    "நான் புத்தகம் வாங்குகிறேன்."
+   ],
+   "ans": "நான் பள்ளிக்குச் செல்கிறேன்.",
+   "why": "I go to school = நான் பள்ளிக்குச் செல்கிறேன்."
+  },
+  {
+   "q": "“Hot” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "குளிரான",
+    "சூடான",
+    "இனிப்பான",
+    "மென்மையான"
+   ],
+   "ans": "சூடான",
+   "why": "Hot = சூடான."
+  },
+  {
+   "q": "“Good night” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "காலை வணக்கம்",
+    "மதிய வணக்கம்",
+    "இனிய இரவு",
+    "நன்றி"
+   ],
+   "ans": "இனிய இரவு",
+   "why": "Good night = இனிய இரவு."
+  }
+ ],
+ [
+  {
+   "q": "“கண்” என்பதற்கான English word எது?",
+   "opts": [
+    "Ear",
+    "Eye",
+    "Nose",
+    "Mouth"
+   ],
+   "ans": "Eye",
+   "why": "கண் = Eye."
+  },
+  {
+   "q": "“Book” என்பதன் பன்மை எது?",
+   "opts": [
+    "Bookes",
+    "Books",
+    "Bookies",
+    "Book"
+   ],
+   "ans": "Books",
+   "why": "Book என்பதன் பன்மை Books."
+  },
+  {
+   "q": "“சிவப்பு” என்பதற்கான English word எது?",
+   "opts": [
+    "Blue",
+    "Green",
+    "Red",
+    "Black"
+   ],
+   "ans": "Red",
+   "why": "சிவப்பு = Red."
+  },
+  {
+   "q": "“Cat” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "நாய்",
+    "பூனை",
+    "மாடு",
+    "ஆடு"
+   ],
+   "ans": "பூனை",
+   "why": "Cat = பூனை."
+  },
+  {
+   "q": "“நான் ஒரு மாணவன்.” என்பதன் English எது?",
+   "opts": [
+    "I am a student.",
+    "I am a teacher.",
+    "You are a student.",
+    "He is a student."
+   ],
+   "ans": "I am a student.",
+   "why": "நான் ஒரு மாணவன் = I am a student."
+  },
+  {
+   "q": "“Fast” என்பதன் எதிர்ச்சொல் எது?",
+   "opts": [
+    "Quick",
+    "Slow",
+    "Strong",
+    "Early"
+   ],
+   "ans": "Slow",
+   "why": "Fast = வேகமான; Slow = மெதுவான."
+  },
+  {
+   "q": "“Father” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "அண்ணன்",
+    "தந்தை",
+    "மாமா",
+    "தாத்தா"
+   ],
+   "ans": "தந்தை",
+   "why": "Father = தந்தை."
+  },
+  {
+   "q": "“Stand up.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "உட்கார்.",
+    "எழுந்து நில்.",
+    "ஓடு.",
+    "படி."
+   ],
+   "ans": "எழுந்து நில்.",
+   "why": "Stand up = எழுந்து நில்."
+  },
+  {
+   "q": "“மரம்” என்பதற்கான English word எது?",
+   "opts": [
+    "Tree",
+    "Flower",
+    "Leaf",
+    "Root"
+   ],
+   "ans": "Tree",
+   "why": "மரம் = Tree."
+  },
+  {
+   "q": "“Where are you?” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "நீ யார்?",
+    "நீ எங்கே இருக்கிறாய்?",
+    "நீ எப்போது வருவாய்?",
+    "நீ என்ன செய்கிறாய்?"
+   ],
+   "ans": "நீ எங்கே இருக்கிறாய்?",
+   "why": "Where are you? = நீ எங்கே இருக்கிறாய்?"
+  }
+ ],
+ [
+  {
+   "q": "“நிலா” என்பதற்கான English word எது?",
+   "opts": [
+    "Sun",
+    "Star",
+    "Moon",
+    "Sky"
+   ],
+   "ans": "Moon",
+   "why": "நிலா = Moon."
+  },
+  {
+   "q": "“Clean” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "அழுக்கு",
+    "சுத்தமான",
+    "பழைய",
+    "கடினமான"
+   ],
+   "ans": "சுத்தமான",
+   "why": "Clean = சுத்தமான."
+  },
+  {
+   "q": "“அரிசி” என்பதற்கான English word எது?",
+   "opts": [
+    "Rice",
+    "Wheat",
+    "Salt",
+    "Sugar"
+   ],
+   "ans": "Rice",
+   "why": "அரிசி = Rice."
+  },
+  {
+   "q": "“She is my sister.” என்பதன் பொருள் என்ன?",
+   "opts": [
+    "அவள் என் தோழி.",
+    "அவள் என் சகோதரி.",
+    "அவன் என் சகோதரன்.",
+    "அவள் என் ஆசிரியர்."
+   ],
+   "ans": "அவள் என் சகோதரி.",
+   "why": "She is my sister = அவள் என் சகோதரி."
+  },
+  {
+   "q": "“Young” என்பதன் எதிர்ச்சொல் எது?",
+   "opts": [
+    "New",
+    "Old",
+    "Small",
+    "Short"
+   ],
+   "ans": "Old",
+   "why": "Young = இளம்; Old = வயதான/பழைய."
+  },
+  {
+   "q": "“கதவு” என்பதற்கான English word எது?",
+   "opts": [
+    "Window",
+    "Door",
+    "Wall",
+    "Roof"
+   ],
+   "ans": "Door",
+   "why": "கதவு = Door."
+  },
+  {
+   "q": "“Sit down.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "எழுந்து நில்.",
+    "உட்கார்.",
+    "வெளியே போ.",
+    "கேள்."
+   ],
+   "ans": "உட்கார்.",
+   "why": "Sit down = உட்கார்."
+  },
+  {
+   "q": "“Beautiful” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "அழகான",
+    "அசிங்கமான",
+    "பெரிய",
+    "சிறிய"
+   ],
+   "ans": "அழகான",
+   "why": "Beautiful = அழகான."
+  },
+  {
+   "q": "“மழை” என்பதற்கான English word எது?",
+   "opts": [
+    "Wind",
+    "Rain",
+    "Cloud",
+    "Fire"
+   ],
+   "ans": "Rain",
+   "why": "மழை = Rain."
+  },
+  {
+   "q": "“What is your name?” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "உன் வயது என்ன?",
+    "உன் பெயர் என்ன?",
+    "நீ எங்கே போகிறாய்?",
+    "உன் வீடு எங்கே?"
+   ],
+   "ans": "உன் பெயர் என்ன?",
+   "why": "What is your name? = உன் பெயர் என்ன?"
+  }
+ ],
+ [
+  {
+   "q": "“வாழைப்பழம்” என்பதற்கான English word எது?",
+   "opts": [
+    "Apple",
+    "Banana",
+    "Orange",
+    "Grape"
+   ],
+   "ans": "Banana",
+   "why": "வாழைப்பழம் = Banana."
+  },
+  {
+   "q": "“Bird” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "மீன்",
+    "பறவை",
+    "விலங்கு",
+    "பூச்சி"
+   ],
+   "ans": "பறவை",
+   "why": "Bird = பறவை."
+  },
+  {
+   "q": "“நீலம்” என்பதற்கான English word எது?",
+   "opts": [
+    "Yellow",
+    "Purple",
+    "Blue",
+    "Brown"
+   ],
+   "ans": "Blue",
+   "why": "நீலம் = Blue."
+  },
+  {
+   "q": "“I can swim.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "எனக்கு ஓடத் தெரியும்.",
+    "எனக்கு நீந்தத் தெரியும்.",
+    "எனக்கு பாடத் தெரியும்.",
+    "எனக்கு எழுதத் தெரியும்."
+   ],
+   "ans": "எனக்கு நீந்தத் தெரியும்.",
+   "why": "I can swim = எனக்கு நீந்தத் தெரியும்."
+  },
+  {
+   "q": "“Early” என்பதன் எதிர்ச்சொல் எது?",
+   "opts": [
+    "Late",
+    "Fast",
+    "Near",
+    "Easy"
+   ],
+   "ans": "Late",
+   "why": "Early = சீக்கிரம்; Late = தாமதமாக."
+  },
+  {
+   "q": "“சந்தை” என்பதற்கான English word எது?",
+   "opts": [
+    "Market",
+    "School",
+    "Station",
+    "Office"
+   ],
+   "ans": "Market",
+   "why": "சந்தை = Market."
+  },
+  {
+   "q": "“Please sit here.” என்பதன் பொருள் என்ன?",
+   "opts": [
+    "தயவுசெய்து இங்கே உட்காருங்கள்.",
+    "இங்கே வராதீர்கள்.",
+    "விரைவாக ஓடுங்கள்.",
+    "கதவைத் திறங்கள்."
+   ],
+   "ans": "தயவுசெய்து இங்கே உட்காருங்கள்.",
+   "why": "Please sit here = தயவுசெய்து இங்கே உட்காருங்கள்."
+  },
+  {
+   "q": "“Hungry” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "தாகமாக",
+    "பசியாக",
+    "சோர்வாக",
+    "மகிழ்ச்சியாக"
+   ],
+   "ans": "பசியாக",
+   "why": "Hungry = பசியாக."
+  },
+  {
+   "q": "“மீன்” என்பதற்கான English word எது?",
+   "opts": [
+    "Frog",
+    "Fish",
+    "Fox",
+    "Duck"
+   ],
+   "ans": "Fish",
+   "why": "மீன் = Fish."
+  },
+  {
+   "q": "“I like music.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "எனக்கு இசை பிடிக்கும்.",
+    "எனக்கு உணவு பிடிக்கும்.",
+    "எனக்கு விளையாட்டு பிடிக்கும்.",
+    "எனக்கு தூக்கம் வருகிறது."
+   ],
+   "ans": "எனக்கு இசை பிடிக்கும்.",
+   "why": "I like music = எனக்கு இசை பிடிக்கும்."
+  }
+ ],
+ [
+  {
+   "q": "“காது” என்பதற்கான English word எது?",
+   "opts": [
+    "Eye",
+    "Ear",
+    "Arm",
+    "Leg"
+   ],
+   "ans": "Ear",
+   "why": "காது = Ear."
+  },
+  {
+   "q": "“Strong” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "பலவீனமான",
+    "வலிமையான",
+    "மெதுவான",
+    "குளிரான"
+   ],
+   "ans": "வலிமையான",
+   "why": "Strong = வலிமையான."
+  },
+  {
+   "q": "“வெள்ளை” என்பதற்கான English word எது?",
+   "opts": [
+    "White",
+    "Black",
+    "Grey",
+    "Pink"
+   ],
+   "ans": "White",
+   "why": "வெள்ளை = White."
+  },
+  {
+   "q": "“He is running.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "அவன் ஓடிக்கொண்டிருக்கிறான்.",
+    "அவன் தூங்குகிறான்.",
+    "அவன் சாப்பிடுகிறான்.",
+    "அவன் படிக்கிறான்."
+   ],
+   "ans": "அவன் ஓடிக்கொண்டிருக்கிறான்.",
+   "why": "He is running = அவன் ஓடிக்கொண்டிருக்கிறான்."
+  },
+  {
+   "q": "“Empty” என்பதன் எதிர்ச்சொல் எது?",
+   "opts": [
+    "Full",
+    "Open",
+    "Light",
+    "Dry"
+   ],
+   "ans": "Full",
+   "why": "Empty = காலி; Full = நிரம்பிய."
+  },
+  {
+   "q": "“மருத்துவர்” என்பதற்கான English word எது?",
+   "opts": [
+    "Driver",
+    "Doctor",
+    "Farmer",
+    "Cook"
+   ],
+   "ans": "Doctor",
+   "why": "மருத்துவர் = Doctor."
+  },
+  {
+   "q": "“Be careful.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "கவனமாக இரு.",
+    "விரைவாக ஓடு.",
+    "கதவை மூடு.",
+    "நன்றி சொல்."
+   ],
+   "ans": "கவனமாக இரு.",
+   "why": "Be careful = கவனமாக இரு."
+  },
+  {
+   "q": "“Difficult” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "எளிதான",
+    "கடினமான",
+    "அழகான",
+    "புதிய"
+   ],
+   "ans": "கடினமான",
+   "why": "Difficult = கடினமான."
+  },
+  {
+   "q": "“குடை” என்பதற்கான English word எது?",
+   "opts": [
+    "Umbrella",
+    "Uniform",
+    "Bottle",
+    "Pencil"
+   ],
+   "ans": "Umbrella",
+   "why": "குடை = Umbrella."
+  },
+  {
+   "q": "“How are you?” என்பதன் பொருள் என்ன?",
+   "opts": [
+    "உன் பெயர் என்ன?",
+    "நீ எப்படி இருக்கிறாய்?",
+    "நீ எங்கே இருக்கிறாய்?",
+    "இது என்ன?"
+   ],
+   "ans": "நீ எப்படி இருக்கிறாய்?",
+   "why": "How are you? = நீ எப்படி இருக்கிறாய்?"
+  }
+ ],
+ [
+  {
+   "q": "“காலை உணவு” என்பதற்கான English word எது?",
+   "opts": [
+    "Dinner",
+    "Lunch",
+    "Breakfast",
+    "Snack"
+   ],
+   "ans": "Breakfast",
+   "why": "காலை உணவு = Breakfast."
+  },
+  {
+   "q": "“Quiet” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "சத்தமான",
+    "அமைதியான",
+    "வேகமான",
+    "கடினமான"
+   ],
+   "ans": "அமைதியான",
+   "why": "Quiet = அமைதியான."
+  },
+  {
+   "q": "“ஜன்னல்” என்பதற்கான English word எது?",
+   "opts": [
+    "Door",
+    "Window",
+    "Floor",
+    "Ceiling"
+   ],
+   "ans": "Window",
+   "why": "ஜன்னல் = Window."
+  },
+  {
+   "q": "“They are playing.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "அவர்கள் விளையாடிக்கொண்டிருக்கிறார்கள்.",
+    "அவர்கள் படிக்கிறார்கள்.",
+    "அவர்கள் தூங்குகிறார்கள்.",
+    "அவர்கள் சாப்பிடுகிறார்கள்."
+   ],
+   "ans": "அவர்கள் விளையாடிக்கொண்டிருக்கிறார்கள்.",
+   "why": "They are playing = அவர்கள் விளையாடிக்கொண்டிருக்கிறார்கள்."
+  },
+  {
+   "q": "“Always” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "ஒருபோதும் இல்லை",
+    "எப்போதும்",
+    "சில நேரங்களில்",
+    "நேற்று"
+   ],
+   "ans": "எப்போதும்",
+   "why": "Always = எப்போதும்."
+  },
+  {
+   "q": "“விவசாயி” என்பதற்கான English word எது?",
+   "opts": [
+    "Farmer",
+    "Teacher",
+    "Pilot",
+    "Nurse"
+   ],
+   "ans": "Farmer",
+   "why": "விவசாயி = Farmer."
+  },
+  {
+   "q": "“Come here.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "அங்கே போ.",
+    "இங்கே வா.",
+    "உட்கார்.",
+    "வெளியே போ."
+   ],
+   "ans": "இங்கே வா.",
+   "why": "Come here = இங்கே வா."
+  },
+  {
+   "q": "“Cheap” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "விலை உயர்ந்த",
+    "குறைந்த விலையுள்ள",
+    "பழைய",
+    "பெரிய"
+   ],
+   "ans": "குறைந்த விலையுள்ள",
+   "why": "Cheap = குறைந்த விலையுள்ள."
+  },
+  {
+   "q": "“மருத்துவமனை” என்பதற்கான English word எது?",
+   "opts": [
+    "Library",
+    "Hospital",
+    "Hotel",
+    "Bank"
+   ],
+   "ans": "Hospital",
+   "why": "மருத்துவமனை = Hospital."
+  },
+  {
+   "q": "“See you tomorrow.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "நேற்று பார்த்தேன்.",
+    "நாளை சந்திப்போம்.",
+    "இப்போது வா.",
+    "மீண்டும் சொல்லுங்கள்."
+   ],
+   "ans": "நாளை சந்திப்போம்.",
+   "why": "See you tomorrow = நாளை சந்திப்போம்."
+  }
+ ],
+ [
+  {
+   "q": "“குடும்பம்” என்பதற்கான English word எது?",
+   "opts": [
+    "Friend",
+    "Family",
+    "School",
+    "Village"
+   ],
+   "ans": "Family",
+   "why": "குடும்பம் = Family."
+  },
+  {
+   "q": "“Polite” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "மரியாதையான",
+    "கோபமான",
+    "சோம்பேறியான",
+    "பயந்த"
+   ],
+   "ans": "மரியாதையான",
+   "why": "Polite = மரியாதையான."
+  },
+  {
+   "q": "“மாலை” என்பதற்கான English word எது?",
+   "opts": [
+    "Morning",
+    "Evening",
+    "Night",
+    "Noon"
+   ],
+   "ans": "Evening",
+   "why": "மாலை = Evening."
+  },
+  {
+   "q": "“We are learning English.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "நாங்கள் ஆங்கிலம் கற்றுக்கொண்டிருக்கிறோம்.",
+    "நாங்கள் வீட்டுக்குச் செல்கிறோம்.",
+    "நாங்கள் பாடுகிறோம்.",
+    "நாங்கள் தூங்குகிறோம்."
+   ],
+   "ans": "நாங்கள் ஆங்கிலம் கற்றுக்கொண்டிருக்கிறோம்.",
+   "why": "We are learning English = நாங்கள் ஆங்கிலம் கற்றுக்கொண்டிருக்கிறோம்."
+  },
+  {
+   "q": "“Never” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "எப்போதும்",
+    "ஒருபோதும் இல்லை",
+    "அடிக்கடி",
+    "சில நேரம்"
+   ],
+   "ans": "ஒருபோதும் இல்லை",
+   "why": "Never = ஒருபோதும் இல்லை."
+  },
+  {
+   "q": "“நூலகம்” என்பதற்கான English word எது?",
+   "opts": [
+    "Library",
+    "Laboratory",
+    "Shop",
+    "Garden"
+   ],
+   "ans": "Library",
+   "why": "நூலகம் = Library."
+  },
+  {
+   "q": "“Write your name.” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "உன் பெயரை எழுது.",
+    "உன் பெயரைச் சொல்.",
+    "புத்தகத்தை மூடு.",
+    "வீட்டுக்குப் போ."
+   ],
+   "ans": "உன் பெயரை எழுது.",
+   "why": "Write your name = உன் பெயரை எழுது."
+  },
+  {
+   "q": "“Thirsty” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "பசியாக",
+    "தாகமாக",
+    "குளிராக",
+    "சோகமாக"
+   ],
+   "ans": "தாகமாக",
+   "why": "Thirsty = தாகமாக."
+  },
+  {
+   "q": "“வானம்” என்பதற்கான English word எது?",
+   "opts": [
+    "Sea",
+    "Sky",
+    "Land",
+    "River"
+   ],
+   "ans": "Sky",
+   "why": "வானம் = Sky."
+  },
+  {
+   "q": "“Can you help me?” என்பதன் தமிழ் பொருள் என்ன?",
+   "opts": [
+    "நீ எனக்கு உதவ முடியுமா?",
+    "நீ எங்கே போகிறாய்?",
+    "நீ என்ன சாப்பிடுகிறாய்?",
+    "நீ எப்போது வருவாய்?"
+   ],
+   "ans": "நீ எனக்கு உதவ முடியுமா?",
+   "why": "Can you help me? = நீ எனக்கு உதவ முடியுமா?"
+  }
+ ]
 ];
+let questions=quizSets[0];
 const phrases={
  school:[["May I come in?","நான் உள்ளே வரலாமா?"],["Please explain again.","தயவுசெய்து மீண்டும் விளக்குங்கள்."],["I have a question.","எனக்கு ஒரு கேள்வி உள்ளது."],["Thank you, teacher.","நன்றி, ஆசிரியரே."]],
  daily:[["Good morning.","காலை வணக்கம்."],["Could you please help me?","தயவுசெய்து எனக்கு உதவ முடியுமா?"],["Where is the bus stop?","பேருந்து நிறுத்தம் எங்கே?"],["I don't understand.","எனக்குப் புரியவில்லை."]],
@@ -690,6 +1548,7 @@ renderWords();
 document.getElementById("wordSearch").addEventListener("input",renderWords);
 document.getElementById("wordCards").addEventListener("click",e=>{const b=e.target.closest("[data-speak]");if(b)speakEnglish(b.dataset.speak);});
 let qi=0,score=0,answered=false,quizSaved=false;
+document.getElementById("quizSetSelect").addEventListener("change",e=>{stopTimer();questions=quizSets[Number(e.target.value)]||quizSets[0];qi=0;score=0;quizSaved=false;document.getElementById("nextBtn").disabled=false;renderQuestion();});
 const PROGRESS_KEY="learnbridgeProgressV1";
 const PROFILE_KEY="learnbridgeStudentProfileV1";
 function getProgress(){try{return JSON.parse(localStorage.getItem(PROGRESS_KEY))||{completed:0,last:null,best:null,history:[]}}catch(e){return {completed:0,last:null,best:null,history:[]}}}
@@ -725,7 +1584,7 @@ function renderQuestion(){
  document.getElementById("score").textContent=`மதிப்பெண்: ${score} / ${questions.length}`;startTimer();
 }
 function choose(value,btn){if(answered)return;answered=true;stopTimer();const q=questions[qi];const ok=value===q.ans;if(ok)score++;btn.classList.add(ok?"correct":"wrong");[...document.querySelectorAll("#options button")].forEach(b=>{if(b.textContent===q.ans)b.classList.add("correct");b.disabled=true;});document.getElementById("feedback").innerHTML=`${ok?'<span class="success">சரியான விடை!</span>':'சரியான விடை: <b>'+q.ans+'</b>'}<br>${q.why}`;document.getElementById("score").textContent=`மதிப்பெண்: ${score} / ${questions.length}`;}
-document.getElementById("nextBtn").addEventListener("click",()=>{stopTimer();if(qi<questions.length-1){qi++;renderQuestion()}else{saveQuizResult();document.getElementById("question").textContent=`Quiz முடிந்தது! உங்கள் மதிப்பெண் ${score}/${questions.length}.`;document.getElementById("options").innerHTML="";document.getElementById("feedback").textContent=score>=questions.length*0.6?"நன்று! மீண்டும் பயிற்சி செய்து முன்னேறுங்கள்.":"பரவாயில்லை! சொற்கள் பகுதியைப் படித்து மீண்டும் முயற்சி செய்யுங்கள்.";document.getElementById("nextBtn").disabled=true;}});
+document.getElementById("nextBtn").addEventListener("click",()=>{stopTimer();if(qi<questions.length-1){qi++;renderQuestion()}else{saveQuizResult();document.getElementById("question").textContent=`Quiz ${Number(document.getElementById("quizSetSelect").value)+1} முடிந்தது! உங்கள் மதிப்பெண் ${score}/${questions.length}.`;document.getElementById("options").innerHTML="";document.getElementById("feedback").textContent=score>=questions.length*0.6?"நன்று! மீண்டும் பயிற்சி செய்து முன்னேறுங்கள்.":"பரவாயில்லை! சொற்கள் பகுதியைப் படித்து மீண்டும் முயற்சி செய்யுங்கள்.";document.getElementById("nextBtn").disabled=true;}});
 document.getElementById("restartBtn").addEventListener("click",()=>{stopTimer();qi=0;score=0;document.getElementById("nextBtn").disabled=false;renderQuestion()});
 document.getElementById("listenQuestion").addEventListener("click",()=>{const q=questions[qi];speakEnglish(q.q+". Options: "+q.opts.join(", "));});
 document.getElementById("timedMode").addEventListener("change",startTimer);
