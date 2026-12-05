@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnBridge | Tamil–English Learning App</title>
+<style>
+:root{--navy:#183153;--blue:#2563eb;--pale:#eff6ff;--ink:#172033;--muted:#5b6475;--green:#16794b;--line:#d9e2ef}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Tamil",Arial,sans-serif;background:#f5f7fb;color:var(--ink);line-height:1.5}
+header{background:linear-gradient(120deg,#183153,#2563eb);color:white;padding:24px 16px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}h1{margin:0;font-size:clamp(1.5rem,4vw,2.2rem)}header p{margin:8px 0 0;color:#e6efff}
+main{padding:20px 0 40px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,select,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:white;font-weight:650}
+button.secondary{background:white;color:var(--navy);border:1px solid var(--line)}button:focus,input:focus,select:focus{outline:3px solid #93c5fd;outline-offset:2px}
+.tab[aria-selected="true"]{background:var(--navy);color:white}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 14px #14213d08}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+h2{font-size:1.25rem;margin:0 0 10px}h3{font-size:1.05rem;margin:0 0 8px}.muted{color:var(--muted)}.word{font-size:1.6rem;font-weight:800;color:var(--navy)}.ta{font-size:1.1rem}
+label{display:block;font-weight:650;margin:10px 0 5px}select,input{width:100%;padding:10px;border:1px solid #b9c7da;border-radius:9px;background:white}
+.options{display:grid;gap:8px;margin:12px 0}.options button{text-align:left;background:white;color:var(--ink);border:1px solid var(--line)}
+.options button.correct{border-color:#15803d;background:#f0fdf4}.options button.wrong{border-color:#b91c1c;background:#fef2f2}
+.notice{padding:12px;border-radius:10px;background:var(--pale);margin-top:12px}.success{color:var(--green);font-weight:700}
+footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
+.hidden{display:none}.score{font-size:1.2rem;font-weight:800;color:var(--navy)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>LearnBridge — தமிழ் ↔ English</h1>
+<p>சொற்களைக் கற்போம் • வாக்கியங்களைப் பயிற்சி செய்வோம் • முன்னேற்றத்தை அறிந்துகொள்வோம்</p>
+</div></header>
+<main class="wrap">
+<div class="tabs" role="tablist" aria-label="Learning sections">
+<button class="tab" role="tab" aria-selected="true" data-tab="learn">சொற்கள் / Words</button>
+<button class="tab secondary" role="tab" aria-selected="false" data-tab="quiz">Quiz</button>
+<button class="tab secondary" role="tab" aria-selected="false" data-tab="phrases">வாக்கியங்கள் / Sentences</button>
+</div>
+<section id="learn" class="panel">
+<h2>இன்றைய சொற்கள் / Word practice</h2>
+<p class="muted">ஒரு சொல்லைப் பார்த்து அதன் தமிழ் பொருளைக் கற்றுக்கொள்ளுங்கள்.</p>
+<div class="grid" id="wordCards"></div>
+</section>
+<section id="quiz" class="panel hidden">
+<h2>சிறிய தேர்வு / Quick quiz</h2>
+<p id="questionCount" class="muted">கேள்வி 1</p>
+<h3 id="question">“Book” என்பதன் தமிழ் பொருள் என்ன?</h3>
+<div id="options" class="options"></div>
+<div id="feedback" class="notice" aria-live="polite">சரியான விடையைத் தேர்ந்தெடுக்கவும்.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+<button id="nextBtn">அடுத்த கேள்வி</button><button id="restartBtn" class="secondary">மீண்டும் தொடங்கு</button>
+</div>
+<p class="score" id="score" aria-live="polite">மதிப்பெண்: 0</p>
+</section>
+<section id="phrases" class="panel hidden">
+<h2>அன்றாட வாக்கியங்கள் / Everyday sentences</h2>
+<label for="level">பயிற்சி வகை / Category</label>
+<select id="level"><option value="school">பள்ளி / School</option><option value="daily">அன்றாடம் / Daily life</option><option value="kind">நல்ல பழக்கங்கள் / Good habits</option></select>
+<div id="phraseCards" class="grid" style="margin-top:14px"></div>
+</section>
+<section class="panel">
+<h2>இந்த Prototype-ல் என்ன இருக்கிறது?</h2>
+<ul>
+<li>தமிழ்–ஆங்கிலச் சொற்கள் மற்றும் பொருள்.</li>
+<li>பல்தேர்வு Quiz மற்றும் உடனடி feedback.</li>
+<li>அன்றாட ஆங்கில வாக்கியங்களின் தமிழ் விளக்கம்.</li>
+<li>மொபைல் மற்றும் கணினியில் இயங்கும் responsive design.</li>
+</ul>
+<p class="muted">இது ஆரம்ப மாதிரி. இணைய இணைப்பு, login அல்லது மாணவர் தகவல் சேகரிப்பு தேவையில்லை. மதிப்பெண் இந்தப் பக்கத்தை மூடிய பிறகு சேமிக்கப்படாது.</p>
+</section>
+<footer>மாணவர் உருவாக்கிய கல்வி Prototype • பதில்கள் மற்றும் மொழிபெயர்ப்புகளை ஆசிரியருடன் சரிபார்க்கவும்.</footer>
+</main>
+<script>
+const words=[
+ {en:"Book",ta:"புத்தகம்",ex:"I read a book.",meaning:"நான் ஒரு புத்தகம் படிக்கிறேன்."},
+ {en:"Water",ta:"தண்ணீர்",ex:"Please drink water.",meaning:"தயவுசெய்து தண்ணீர் குடிக்கவும்."},
+ {en:"Friend",ta:"நண்பர்",ex:"My friend is kind.",meaning:"என் நண்பர் அன்பானவர்."},
+ {en:"Learn",ta:"கற்றுக்கொள்",ex:"We learn every day.",meaning:"நாம் ஒவ்வொரு நாளும் கற்றுக்கொள்கிறோம்."},
+ {en:"School",ta:"பள்ளி",ex:"I go to school.",meaning:"நான் பள்ளிக்குச் செல்கிறேன்."},
+ {en:"Help",ta:"உதவி",ex:"I help my classmate.",meaning:"நான் என் வகுப்புத் தோழருக்கு உதவுகிறேன்."}
+];
+const questions=[
+ {q:'“Book” என்பதன் தமிழ் பொருள் என்ன?',opts:["பள்ளி","புத்தகம்","நண்பர்","தண்ணீர்"],ans:"புத்தகம்",why:"Book = புத்தகம்."},
+ {q:'“தண்ணீர்” என்பதற்கான English word எது?',opts:["Water","Friend","Learn","School"],ans:"Water",why:"தண்ணீர் = Water."},
+ {q:'“நான் பள்ளிக்குச் செல்கிறேன்.” என்பதன் English sentence எது?',opts:["I read a book.","My friend is kind.","I go to school.","Please drink water."],ans:"I go to school.",why:"I go to school = நான் பள்ளிக்குச் செல்கிறேன்."},
+ {q:'“Help” என்பதன் தமிழ் பொருள் என்ன?',opts:["கற்றுக்கொள்","உதவி","புத்தகம்","பள்ளி"],ans:"உதவி",why:"Help = உதவி."},
+ {q:'“We learn every day.” என்பதன் பொருள் என்ன?',opts:["நாம் ஒவ்வொரு நாளும் கற்றுக்கொள்கிறோம்.","நான் பள்ளிக்குச் செல்கிறேன்.","என் நண்பர் அன்பானவர்.","தயவுசெய்து தண்ணீர் குடிக்கவும்."],ans:"நாம் ஒவ்வொரு நாளும் கற்றுக்கொள்கிறோம்.",why:"We learn every day = நாம் ஒவ்வொரு நாளும் கற்றுக்கொள்கிறோம்."}
+];
+const phrases={
+ school:[["May I come in?","நான் உள்ளே வரலாமா?"],["Please explain again.","தயவுசெய்து மீண்டும் விளக்குங்கள்."],["I have a question.","எனக்கு ஒரு கேள்வி உள்ளது."],["Thank you, teacher.","நன்றி, ஆசிரியரே."]],
+ daily:[["Good morning.","காலை வணக்கம்."],["Could you please help me?","தயவுசெய்து எனக்கு உதவ முடியுமா?"],["Where is the bus stop?","பேருந்து நிறுத்தம் எங்கே?"],["I don't understand.","எனக்குப் புரியவில்லை."]],
+ kind:[["Please be kind to others.","தயவுசெய்து மற்றவர்களிடம் அன்பாக இருங்கள்."],["We should keep our school clean.","நாம் நமது பள்ளியைச் சுத்தமாக வைத்திருக்க வேண்டும்."],["Sharing is caring.","பகிர்ந்து கொள்வது அக்கறையைக் காட்டுகிறது."],["Never give up learning.","கற்றலை ஒருபோதும் கைவிடாதீர்கள்."]]
+};
+document.getElementById("wordCards").innerHTML=words.map(w=>`<article class="card"><div class="word">${w.en}</div><div class="ta">${w.ta}</div><p><b>Example:</b> ${w.ex}<br><span class="muted">${w.meaning}</span></p></article>`).join("");
+let qi=0,score=0,answered=false;
+function renderQuestion(){
+ answered=false;const q=questions[qi];document.getElementById("questionCount").textContent=`கேள்வி ${qi+1} / ${questions.length}`;
+ document.getElementById("question").textContent=q.q;document.getElementById("feedback").textContent="சரியான விடையைத் தேர்ந்தெடுக்கவும்.";
+ document.getElementById("options").innerHTML=q.opts.map(o=>`<button type="button">${o}</button>`).join("");
+ [...document.querySelectorAll("#options button")].forEach(b=>b.addEventListener("click",()=>choose(b.textContent,b)));
+ document.getElementById("nextBtn").textContent=qi===questions.length-1?"முடிவைப் பார்க்கவும்":"அடுத்த கேள்வி";
+ document.getElementById("score").textContent=`மதிப்பெண்: ${score} / ${questions.length}`;
+}
+function choose(value,btn){if(answered)return;answered=true;const q=questions[qi];const ok=value===q.ans;if(ok)score++;btn.classList.add(ok?"correct":"wrong");[...document.querySelectorAll("#options button")].forEach(b=>{if(b.textContent===q.ans)b.classList.add("correct");b.disabled=true;});document.getElementById("feedback").innerHTML=`${ok?'<span class="success">சரியான விடை!</span>':'சரியான விடை: <b>'+q.ans+'</b>'}<br>${q.why}`;document.getElementById("score").textContent=`மதிப்பெண்: ${score} / ${questions.length}`;}
+document.getElementById("nextBtn").addEventListener("click",()=>{if(qi<questions.length-1){qi++;renderQuestion()}else{document.getElementById("question").textContent=`Quiz முடிந்தது! உங்கள் மதிப்பெண் ${score}/${questions.length}.`;document.getElementById("options").innerHTML="";document.getElementById("feedback").textContent=score>=4?"நன்று! மீண்டும் பயிற்சி செய்து முன்னேறுங்கள்.":"பரவாயில்லை! சொற்கள் பகுதியைப் படித்து மீண்டும் முயற்சி செய்யுங்கள்.";document.getElementById("nextBtn").disabled=true;}});
+document.getElementById("restartBtn").addEventListener("click",()=>{qi=0;score=0;document.getElementById("nextBtn").disabled=false;renderQuestion()});
+function renderPhrases(){document.getElementById("phraseCards").innerHTML=phrases[document.getElementById("level").value].map(p=>`<article class="card"><h3>${p[0]}</h3><div class="ta">${p[1]}</div></article>`).join("")}
+document.getElementById("level").addEventListener("change",renderPhrases);
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>{x.setAttribute("aria-selected",String(x===t));x.classList.toggle("secondary",x!==t)});document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!==t.dataset.tab));}));
+renderQuestion();renderPhrases();
+</script>
+</body></html>
