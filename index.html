@@ -38,6 +38,9 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <button class="tab secondary" role="tab" aria-selected="false" data-tab="progress">முன்னேற்றம் / Progress</button>
 <button class="tab secondary" role="tab" aria-selected="false" data-tab="login">🔐 Student Login</button>
 <button class="tab secondary" role="tab" aria-selected="false" data-tab="leaderboard">🏆 Leaderboard</button>
+<button class="tab secondary" role="tab" aria-selected="false" data-tab="speaking">🤖 English Speaking</button>
+<button class="tab secondary" role="tab" aria-selected="false" data-tab="listening">🎧 Listening Practice</button>
+<button class="tab secondary" role="tab" aria-selected="false" data-tab="chatbot">🗣️ English Chatbot</button>
 </div>
 <section id="learn" class="panel">
 <h2>500 தமிழ்–ஆங்கிலச் சொற்கள் / Word practice</h2>
@@ -96,6 +99,27 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <div id="leaderboardList" class="grid"><p class="muted">இன்னும் மதிப்பெண்கள் இல்லை. Login செய்து Quiz முடிக்கவும்.</p></div>
 <button id="refreshLeaderboard" class="secondary" type="button">புதுப்பி / Refresh</button>
 </section>
+<section id="speaking" class="panel hidden">
+<h2>🤖 AI English Speaking Practice</h2>
+<p class="muted">கொடுக்கப்பட்ட ஆங்கில வாக்கியத்தை சத்தமாகப் பேசிப் பயிற்சி செய்யுங்கள். Browser-ன் speech recognition உங்கள் பேச்சை எழுத்தாக மாற்றி, பயிற்சி feedback தரும். இது உண்மையான AI உரையாடல் அல்ல; ஆதரவு browser மற்றும் microphone permission தேவை.</p>
+<label for="speakingTopic">பயிற்சி நிலை / Practice topic</label>
+<select id="speakingTopic"><option value="intro">Self Introduction</option><option value="school">At School</option><option value="daily">Daily Conversation</option><option value="interview">Simple Interview</option></select>
+<div class="card" style="margin-top:12px"><p class="muted" id="speakingStep">Practice sentence 1 of 5</p><h3 id="speakingPrompt">Hello, my name is Thangam.</h3><button type="button" class="speak" id="listenSpeakingPrompt">🔊 கேட்டு பயிற்சி செய்</button><button type="button" id="startSpeaking" style="margin-left:6px">🎙️ Start Speaking</button><button type="button" class="secondary" id="nextSpeaking" style="margin-left:6px">Next sentence</button><div id="speakingStatus" class="notice" aria-live="polite">Start Speaking அழுத்தி, microphone அனுமதி கொடுத்து ஆங்கிலத்தில் பேசுங்கள்.</div><label for="spokenText">உங்கள் பேச்சு / What you said</label><textarea id="spokenText" rows="3" placeholder="உங்கள் பேச்சு இங்கே தோன்றும்…"></textarea><button type="button" class="secondary" id="checkSpeaking">Check my practice</button><div id="speakingFeedback" class="notice" aria-live="polite">பேசிய பிறகு உங்கள் பயிற்சியைச் சரிபார்க்கவும்.</div></div>
+<p class="muted">குறிப்பு: உச்சரிப்பு மதிப்பெண் துல்லியமானதாக இருக்காது. பேசும் மொழி மற்றும் microphone வசதி browser-ஐப் பொறுத்தது. Chrome/Edge-ல் முயற்சி செய்யுங்கள்.</p>
+</section>
+<section id="listening" class="panel hidden">
+<h2>🎧 English Listening Practice</h2>
+<p class="muted">ஆங்கில வாக்கியத்தைக் கேட்டு, அதற்கான சரியான பதிலைத் தேர்ந்தெடுங்கள். ஒவ்வொரு சுற்றிலும் 5 கேள்விகள்.</p>
+<div class="card"><p class="muted" id="listenCount">Question 1 of 5</p><button id="playListening" class="speak" type="button">🔊 Play audio</button><h3 id="listeningQuestion">கேட்ட வாக்கியத்தின் பொருளைத் தேர்ந்தெடுக்கவும்.</h3><div id="listeningOptions" class="options"></div><div id="listeningFeedback" class="notice" aria-live="polite">Play audio அழுத்திக் கேளுங்கள்.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button id="nextListening" type="button">Next question</button><button id="restartListening" class="secondary" type="button">Restart practice</button></div><p id="listeningScore" class="score">Score: 0 / 5</p></div>
+</section>
+<section id="chatbot" class="panel hidden">
+<h2>🗣️ English Conversation Bot</h2>
+<p class="muted">எளிய ஆங்கில உரையாடலைப் பயிற்சி செய்யுங்கள். இது browser-ல் இயங்கும் demo chatbot; உண்மையான AI சேவை அல்லது server-க்கு இணைக்கப்படவில்லை.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><button type="button" class="secondary chatQuick" data-message="Hello!">👋 Greeting</button><button type="button" class="secondary chatQuick" data-message="Help me introduce myself">🙋 Self introduction</button><button type="button" class="secondary chatQuick" data-message="Let's talk about school">🏫 School</button><button type="button" class="secondary chatQuick" data-message="How can I improve my English?">📚 English tips</button></div>
+<div id="chatMessages" class="card" role="log" aria-live="polite" style="margin-top:12px;min-height:180px;max-height:340px;overflow:auto"><p><strong>LearnBridge Bot:</strong> Hello! How are you today?</p></div>
+<form id="chatForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><label for="chatInput" style="width:100%">Type your message in English</label><input id="chatInput" autocomplete="off" placeholder="Example: I am fine" style="flex:1;min-width:180px"><button type="submit">Send</button></form>
+<p class="muted">Tip: எழுதிப் பயிற்சி செய்யுங்கள்; 🔊 பொத்தானில் bot பதிலை கேட்கலாம். தவறுகள் இருந்தால் மீண்டும் முயற்சி செய்யுங்கள்.</p>
+</section>
 <section id="phrases" class="panel hidden">
 <h2>அன்றாட வாக்கியங்கள் / Everyday sentences</h2>
 <label for="level">பயிற்சி வகை / Category</label>
@@ -111,6 +135,7 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <li>Quiz முடித்த எண்ணிக்கை, சமீபத்திய மற்றும் சிறந்த மதிப்பெண்.</li>
 <li>மாணவர் பெயர், வகுப்பு, Quiz வரலாறு உடன் அச்சிடக்கூடிய / பதிவிறக்கக்கூடிய முன்னேற்ற அறிக்கை.</li>
 <li>Demo Student Login மற்றும் இந்த browser-ல் இயங்கும் Leaderboard.</li>
+<li>Browser speech recognition ஆதரித்தால் English speaking practice மற்றும் உடனடி அடிப்படை feedback.</li>
 <li>அன்றாட ஆங்கில வாக்கியங்களின் தமிழ் விளக்கம்.</li>
 <li>சாதனத்தின் browser ஆதரித்தால், ஆங்கிலச் சொற்கள் மற்றும் வாக்கியங்களின் ஒலி உச்சரிப்பு.</li>
 <li>மொபைல் மற்றும் கணினியில் இயங்கும் responsive design.</li>
@@ -1624,6 +1649,25 @@ document.getElementById("refreshLeaderboard").addEventListener("click",renderLea
 let timerInterval=null,secondsLeft=20;
 function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
 function startTimer(){stopTimer();secondsLeft=20;const display=document.getElementById("timerDisplay");const enabled=document.getElementById("timedMode").checked;display.textContent=enabled?`⏱️ நேரம்: ${secondsLeft}s`:"⏱️ நேரம்: OFF";if(!enabled)return;timerInterval=setInterval(()=>{if(answered){stopTimer();return;}secondsLeft--;display.textContent=`⏱️ நேரம்: ${secondsLeft}s`;if(secondsLeft<=0){stopTimer();answered=true;document.querySelectorAll("#options button").forEach(b=>b.disabled=true);document.getElementById("feedback").textContent=`நேரம் முடிந்தது! சரியான விடை: ${questions[qi].ans}`;document.getElementById("nextBtn").focus();}},1000);}
+
+const speakingSets={
+ intro:["Hello, my name is Thangam.","I am a student.","I study in the twelfth standard.","My favourite subject is computer science.","Thank you for listening."],
+ school:["Good morning, teacher.","May I come in, please?","Could you explain this lesson?","I have completed my homework.","Thank you, teacher."],
+ daily:["How are you today?","I am fine, thank you.","Could you please help me?","I would like a glass of water.","Have a nice day."],
+ interview:["Please tell me about yourself.","I am a hardworking student.","I enjoy learning new things.","I want to improve my English.","Thank you for this opportunity."]
+};
+let speakingIndex=0, recognition=null;
+function renderSpeakingPrompt(){const set=speakingSets[document.getElementById('speakingTopic').value]||speakingSets.intro; speakingIndex=Math.max(0,Math.min(speakingIndex,set.length-1));document.getElementById('speakingStep').textContent=`Practice sentence ${speakingIndex+1} of ${set.length}`;document.getElementById('speakingPrompt').textContent=set[speakingIndex];document.getElementById('spokenText').value='';document.getElementById('speakingFeedback').textContent='வாக்கியத்தைப் பேசிய பிறகு Check my practice அழுத்தவும்.';}
+document.getElementById('speakingTopic').addEventListener('change',()=>{speakingIndex=0;renderSpeakingPrompt();});
+document.getElementById('nextSpeaking').addEventListener('click',()=>{const set=speakingSets[document.getElementById('speakingTopic').value]||speakingSets.intro;speakingIndex=(speakingIndex+1)%set.length;renderSpeakingPrompt();});
+document.getElementById('listenSpeakingPrompt').addEventListener('click',()=>speakEnglish(document.getElementById('speakingPrompt').textContent));
+document.getElementById('startSpeaking').addEventListener('click',()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){document.getElementById('speakingStatus').textContent='இந்த browser-ல் speech recognition கிடைக்கவில்லை. Chrome அல்லது Edge-ல் முயற்சி செய்யுங்கள்; இல்லையெனில் கீழே உள்ள பெட்டியில் உங்கள் பேச்சைத் தட்டச்சு செய்யலாம்.';return;}
+ try{if(recognition)recognition.abort();recognition=new SR();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;document.getElementById('speakingStatus').textContent='கேட்கிறது… இப்போது ஆங்கிலத்தில் பேசுங்கள்.';recognition.onresult=e=>{let transcript='';for(let i=e.resultIndex;i<e.results.length;i++)transcript+=e.results[i][0].transcript;document.getElementById('spokenText').value=transcript;};recognition.onerror=e=>{document.getElementById('speakingStatus').textContent='Microphone/speech error: '+e.error+'. Microphone permission மற்றும் internet-ஐச் சரிபார்க்கவும்.';};recognition.onend=()=>{document.getElementById('speakingStatus').textContent='பேச்சு பதிவு முடிந்தது. Check my practice அழுத்தவும்.';};recognition.start();}catch(e){document.getElementById('speakingStatus').textContent='Speech recognition தொடங்க முடியவில்லை. மீண்டும் முயற்சி செய்யவும்.';}
+});
+document.getElementById('checkSpeaking').addEventListener('click',()=>{const target=document.getElementById('speakingPrompt').textContent.trim();const said=document.getElementById('spokenText').value.trim();const box=document.getElementById('speakingFeedback');if(!said){box.textContent='முதலில் பேசுங்கள் அல்லது உங்கள் பதிலைத் தட்டச்சு செய்யுங்கள்.';return;}const norm=x=>x.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();const a=norm(target),b=norm(said);const targetWords=a.split(' '),saidWords=b.split(' ');const matched=targetWords.filter(w=>saidWords.includes(w)).length;const percent=Math.round(matched/Math.max(targetWords.length,1)*100);if(a===b){box.innerHTML='<strong>Great job! 🎉</strong><br>நீங்கள் இலக்கு வாக்கியத்தைச் சரியாகச் சொன்னதாக recognition காட்டுகிறது. இன்னும் தெளிவாகவும் இயல்பான வேகத்திலும் பேசிப் பாருங்கள்.';}else{box.innerHTML=`<strong>Practice feedback: ${percent}% word match</strong><br>Target: ${target}<br>You said: ${said}<br>மெதுவாகப் பேசுங்கள்; ஒவ்வொரு சொல்லையும் தெளிவாக உச்சரித்து மீண்டும் முயற்சி செய்யுங்கள்.`;}});
+
 function renderQuestion(){
  answered=false;quizSaved=false;const q=questions[qi];document.getElementById("questionCount").textContent=`கேள்வி ${qi+1} / ${questions.length}`;
  document.getElementById("question").textContent=q.q;document.getElementById("feedback").textContent="சரியான விடையைத் தேர்ந்தெடுக்கவும்.";
@@ -1659,7 +1703,27 @@ document.getElementById("printReport").addEventListener("click",()=>{const repor
 document.getElementById("downloadReport").addEventListener("click",()=>{const blob=new Blob(["\ufeff"+makeReport()],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="LearnBridge_Student_Progress_Report.txt";a.click();URL.revokeObjectURL(a.href);});
 
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>{x.setAttribute("aria-selected",String(x===t));x.classList.toggle("secondary",x!==t)});document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!==t.dataset.tab));}));
-renderQuestion();renderPhrases();showProgress();updateLoginStatus();renderLeaderboard();
+renderQuestion();renderPhrases();renderSpeakingPrompt();showProgress();updateLoginStatus();renderLeaderboard();
+// Listening Practice: browser text-to-speech audio with comprehension choices.
+const listeningItems=[
+ {audio:"Good morning. How are you?",q:"What greeting did you hear?",opts:["Good morning","Good night","Goodbye","Thank you"],ans:"Good morning",why:"Good morning என்பது காலை வணக்கம்."},
+ {audio:"I go to school by bus.",q:"How does the speaker go to school?",opts:["By train","By bus","By bicycle","On foot"],ans:"By bus",why:"The speaker says: by bus."},
+ {audio:"Please open your book.",q:"What should you open?",opts:["Your bag","The window","Your book","The door"],ans:"Your book",why:"Open your book = உங்கள் புத்தகத்தைத் திறக்கவும்."},
+ {audio:"I would like a glass of water.",q:"What does the speaker want?",opts:["Milk","Tea","Water","Juice"],ans:"Water",why:"The speaker asks for water."},
+ {audio:"Thank you for your help.",q:"Why is the speaker speaking?",opts:["To say sorry","To say thanks","To ask a question","To say goodbye"],ans:"To say thanks",why:"Thank you என்பது நன்றி தெரிவிப்பது."}
+];
+let listeningIndex=0,listeningScore=0,listeningAnswered=false;
+function renderListening(){const item=listeningItems[listeningIndex];document.getElementById('listenCount').textContent=`Question ${listeningIndex+1} of ${listeningItems.length}`;document.getElementById('listeningQuestion').textContent=item.q;document.getElementById('listeningOptions').innerHTML=item.opts.map(o=>`<button type="button" class="option" data-answer="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('');document.getElementById('listeningFeedback').textContent='Play audio அழுத்திக் கேட்டு விடையைத் தேர்ந்தெடுக்கவும்.';document.getElementById('listeningScore').textContent=`Score: ${listeningScore} / ${listeningItems.length}`;listeningAnswered=false;document.getElementById('listeningOptions').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(listeningAnswered)return;listeningAnswered=true;const ok=b.dataset.answer===item.ans;if(ok)listeningScore++;document.getElementById('listeningOptions').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.answer===item.ans)x.classList.add('correct')});if(!ok)b.classList.add('wrong');document.getElementById('listeningFeedback').textContent=(ok?'Correct! 🎉 ':'Correct answer: '+item.ans+'. ')+item.why;document.getElementById('listeningScore').textContent=`Score: ${listeningScore} / ${listeningItems.length}`;}));}
+document.getElementById('playListening').addEventListener('click',()=>speakEnglish(listeningItems[listeningIndex].audio));
+document.getElementById('nextListening').addEventListener('click',()=>{if(listeningIndex<listeningItems.length-1){listeningIndex++;renderListening()}else{document.getElementById('listeningFeedback').textContent=`Practice complete! Final score: ${listeningScore} / ${listeningItems.length}. Restart செய்யலாம்.`;}});
+document.getElementById('restartListening').addEventListener('click',()=>{listeningIndex=0;listeningScore=0;renderListening()});
+renderListening();
+// Guided, rule-based chatbot demo (no external AI/API connection).
+function botReply(raw){const m=raw.toLowerCase();if(/(hi|hello|hey|good morning|good evening)/.test(m))return 'Hello! 😊 How are you today? You can answer: “I am fine, thank you.”';if(m.includes('introduce')||m.includes('about myself')||m.includes('my name'))return 'Try this: “Hello, my name is ____. I am a student. I study in the 12th standard. My favourite subject is ____.” Fill in the blanks and practise saying it aloud.';if(m.includes('school')||m.includes('teacher')||m.includes('class'))return 'Let’s practise school English: “Good morning, teacher.” “May I come in, please?” “Could you explain this lesson?” Which sentence would you like to practise?';if(m.includes('improve')||m.includes('learn english')||m.includes('english'))return 'Daily tip: learn 5 new words, listen to one short English sentence, and speak for 2 minutes. Try writing one simple English sentence here.';if(/(thank|thanks)/.test(m))return 'You’re welcome! A useful reply is: “You’re welcome.” Now ask me a simple question in English.';if(/(how are you|fine|good|great)/.test(m))return 'I’m glad to chat with you! You can say: “I am fine, thank you. How are you?”';if(m.includes('help'))return 'Of course! We can practise greetings, school conversations, and self-introductions. Try: “Hello, my name is ____.”';if(m.endsWith('?'))return 'Good question! I’m a basic practice bot, so I may not know every answer. Try asking about greetings, school, self-introduction, or English-learning tips.';return 'Nice try! 👍 Try a short sentence such as “I am a student,” “I like English,” or “Please help me practise.” I can help with greetings, school, self-introduction, and English tips.';}
+function addChatMessage(who,msg,withAudio=false){const box=document.getElementById('chatMessages');const row=document.createElement('p');const strong=document.createElement('strong');strong.textContent=who+': ';row.appendChild(strong);const span=document.createElement('span');span.textContent=msg;row.appendChild(span);if(withAudio){const btn=document.createElement('button');btn.type='button';btn.className='speak';btn.textContent=' 🔊';btn.setAttribute('aria-label','Listen to bot reply');btn.addEventListener('click',()=>speakEnglish(msg));row.appendChild(btn)}box.appendChild(row);box.scrollTop=box.scrollHeight;}
+function sendChat(text){const msg=(text||'').trim();if(!msg)return;addChatMessage('You',msg);const reply=botReply(msg);addChatMessage('LearnBridge Bot',reply,true);document.getElementById('chatInput').value='';}
+document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat(document.getElementById('chatInput').value)});document.querySelectorAll('.chatQuick').forEach(b=>b.addEventListener('click',()=>sendChat(b.dataset.message)));
+
 if("speechSynthesis" in window){loadVoices();window.speechSynthesis.onvoiceschanged=loadVoices;}
 </script>
 </body></html>
