@@ -49,7 +49,7 @@ footer{font-size:.9rem;color:var(--muted);padding:12px 0 24px}
 <div class="grid" id="wordCards"></div>
 </section>
 <section id="quiz" class="panel hidden">
-<h2>சிறிய தேர்வு / Quick quiz</h2>
+<h2>பெரிய பயிற்சித் தேர்வு / 40-question practice quiz</h2>
 <p id="questionCount" class="muted">கேள்வி 1</p>
 <h3 id="question">“Book” என்பதன் தமிழ் பொருள் என்ன?</h3>
 <div id="options" class="options"></div>
@@ -203,11 +203,46 @@ const words=[
  {en:'Read',ta:'படி'}
 ];
 const questions=[
- {q:'“Book” என்பதன் தமிழ் பொருள் என்ன?',opts:["பள்ளி","புத்தகம்","நண்பர்","தண்ணீர்"],ans:"புத்தகம்",why:"Book = புத்தகம்."},
- {q:'“தண்ணீர்” என்பதற்கான English word எது?',opts:["Water","Friend","Learn","School"],ans:"Water",why:"தண்ணீர் = Water."},
- {q:'“நான் பள்ளிக்குச் செல்கிறேன்.” என்பதன் English sentence எது?',opts:["I read a book.","My friend is kind.","I go to school.","Please drink water."],ans:"I go to school.",why:"I go to school = நான் பள்ளிக்குச் செல்கிறேன்."},
- {q:'“Help” என்பதன் தமிழ் பொருள் என்ன?',opts:["கற்றுக்கொள்","உதவி","புத்தகம்","பள்ளி"],ans:"உதவி",why:"Help = உதவி."},
- {q:'“We learn every day.” என்பதன் பொருள் என்ன?',opts:["நாம் ஒவ்வொரு நாளும் கற்றுக்கொள்கிறோம்.","நான் பள்ளிக்குச் செல்கிறேன்.","என் நண்பர் அன்பானவர்.","தயவுசெய்து தண்ணீர் குடிக்கவும்."],ans:"நாம் ஒவ்வொரு நாளும் கற்றுக்கொள்கிறோம்.",why:"We learn every day = நாம் ஒவ்வொரு நாளும் கற்றுக்கொள்கிறோம்."}
+ {q:"“Apple” என்பதன் தமிழ் பொருள் என்ன?",opts:["ஆப்பிள்", "வாழைப்பழம்", "மாம்பழம்", "திராட்சை"],ans:"ஆப்பிள்",why:"Apple = ஆப்பிள்."},
+ {q:"“தண்ணீர்” என்பதற்கான English word எது?",opts:["Water", "Bread", "Milk", "Rice"],ans:"Water",why:"தண்ணீர் = Water."},
+ {q:"“School” என்பதன் தமிழ் பொருள் என்ன?",opts:["வீடு", "பள்ளி", "கடை", "மருத்துவமனை"],ans:"பள்ளி",why:"School = பள்ளி."},
+ {q:"“நண்பர்” என்பதற்கான English word எது?",opts:["Teacher", "Friend", "Parent", "Student"],ans:"Friend",why:"நண்பர் = Friend."},
+ {q:"“Thank you” என்பதன் தமிழ் பொருள் என்ன?",opts:["மன்னிக்கவும்", "வணக்கம்", "நன்றி", "பரவாயில்லை"],ans:"நன்றி",why:"Thank you = நன்றி."},
+ {q:"“புத்தகம்” என்பதற்கான English word எது?",opts:["Book", "Bag", "Pen", "Desk"],ans:"Book",why:"புத்தகம் = Book."},
+ {q:"“Good morning” என்பதன் பொருள் என்ன?",opts:["இனிய இரவு", "காலை வணக்கம்", "மாலை வணக்கம்", "பிறகு சந்திப்போம்"],ans:"காலை வணக்கம்",why:"Good morning = காலை வணக்கம்."},
+ {q:"“I am happy.” என்பதன் தமிழ் பொருள் என்ன?",opts:["நான் சோகமாக இருக்கிறேன்.", "நான் பசியாக இருக்கிறேன்.", "நான் மகிழ்ச்சியாக இருக்கிறேன்.", "நான் தூங்குகிறேன்."],ans:"நான் மகிழ்ச்சியாக இருக்கிறேன்.",why:"I am happy = நான் மகிழ்ச்சியாக இருக்கிறேன்."},
+ {q:"“Run” என்பதன் தமிழ் பொருள் என்ன?",opts:["ஓடு", "உட்கார்", "எழுது", "படி"],ans:"ஓடு",why:"Run = ஓடு."},
+ {q:"“வீடு” என்பதற்கான English word எது?",opts:["House", "Horse", "Hospital", "Garden"],ans:"House",why:"வீடு = House."},
+ {q:"“Please” என்பதன் தமிழ் பொருள் என்ன?",opts:["தயவுசெய்து", "நன்றி", "விடைபெறுகிறேன்", "ஆம்"],ans:"தயவுசெய்து",why:"Please = தயவுசெய்து."},
+ {q:"“Teacher” என்பதன் தமிழ் பொருள் என்ன?",opts:["மாணவர்", "ஆசிரியர்", "மருத்துவர்", "விவசாயி"],ans:"ஆசிரியர்",why:"Teacher = ஆசிரியர்."},
+ {q:"“நான் படிக்கிறேன்.” என்பதற்கான English sentence எது?",opts:["I am reading.", "I am running.", "I am eating.", "I am sleeping."],ans:"I am reading.",why:"I am reading = நான் படிக்கிறேன்."},
+ {q:"“Big” என்பதன் எதிர்ச்சொல் எது?",opts:["Tall", "Small", "Long", "Fast"],ans:"Small",why:"Big என்பதன் எதிர்ச்சொல் Small."},
+ {q:"“Hot” என்பதன் எதிர்ச்சொல் எது?",opts:["Warm", "Cold", "Dry", "Bright"],ans:"Cold",why:"Hot என்பதன் எதிர்ச்சொல் Cold."},
+ {q:"“One, two, ___” அடுத்த எண் எது?",opts:["Four", "Five", "Three", "Six"],ans:"Three",why:"One, two, three."},
+ {q:"“Cat” என்பதன் தமிழ் பொருள் என்ன?",opts:["நாய்", "பூனை", "பசு", "ஆடு"],ans:"பூனை",why:"Cat = பூனை."},
+ {q:"“மரம்” என்பதற்கான English word எது?",opts:["Tree", "Flower", "Leaf", "Root"],ans:"Tree",why:"மரம் = Tree."},
+ {q:"“I drink water.” என்பதன் பொருள் என்ன?",opts:["நான் தண்ணீர் குடிக்கிறேன்.", "நான் உணவு சாப்பிடுகிறேன்.", "நான் புத்தகம் படிக்கிறேன்.", "நான் ஓடுகிறேன்."],ans:"நான் தண்ணீர் குடிக்கிறேன்.",why:"I drink water = நான் தண்ணீர் குடிக்கிறேன்."},
+ {q:"“Thank you” என்று சொன்னால் பொருத்தமான பதில் எது?",opts:["You are welcome.", "Good night.", "I am sorry.", "Good morning."],ans:"You are welcome.",why:"Thank you என்பதற்கு You are welcome என்று பதிலளிக்கலாம்."},
+ {q:"“மன்னிக்கவும்” என்பதற்கான English phrase எது?",opts:["Excuse me / Sorry", "Good night", "Well done", "See you"],ans:"Excuse me / Sorry",why:"மன்னிக்கவும் = Sorry / Excuse me (சூழலைப் பொறுத்து)."},
+ {q:"“Eat” என்பதன் தமிழ் பொருள் என்ன?",opts:["குடி", "சாப்பிடு", "எழுது", "கேள்"],ans:"சாப்பிடு",why:"Eat = சாப்பிடு."},
+ {q:"“Write” என்பதன் தமிழ் பொருள் என்ன?",opts:["எழுது", "பேசு", "கேள்", "விளையாடு"],ans:"எழுது",why:"Write = எழுது."},
+ {q:"“நான் ஒரு மாணவன் / மாணவி.” என்பதற்கான English sentence எது?",opts:["I am a student.", "I am a teacher.", "I am a doctor.", "I am a farmer."],ans:"I am a student.",why:"I am a student = நான் ஒரு மாணவன் / மாணவி."},
+ {q:"“She is my mother.” என்பதன் தமிழ் பொருள் என்ன?",opts:["அவர் என் சகோதரி.", "அவர் என் அம்மா.", "அவர் என் தோழி.", "அவர் என் ஆசிரியர்."],ans:"அவர் என் அம்மா.",why:"She is my mother = அவர் என் அம்மா."},
+ {q:"“Fast” என்பதன் தமிழ் பொருள் என்ன?",opts:["மெதுவாக", "வேகமாக", "உயரமாக", "அமைதியாக"],ans:"வேகமாக",why:"Fast = வேகமாக."},
+ {q:"“Clean” என்பதன் எதிர்ச்சொல் எது?",opts:["Neat", "Dirty", "Fresh", "Clear"],ans:"Dirty",why:"Clean என்பதன் எதிர்ச்சொல் Dirty."},
+ {q:"“காலை” என்பதற்கான English word எது?",opts:["Morning", "Evening", "Night", "Afternoon"],ans:"Morning",why:"காலை = Morning."},
+ {q:"“Where are you?” என்பதன் தமிழ் பொருள் என்ன?",opts:["நீங்கள் யார்?", "நீங்கள் எங்கே இருக்கிறீர்கள்?", "நீங்கள் எப்போது வருவீர்கள்?", "நீங்கள் எப்படி இருக்கிறீர்கள்?"],ans:"நீங்கள் எங்கே இருக்கிறீர்கள்?",why:"Where are you? = நீங்கள் எங்கே இருக்கிறீர்கள்?"},
+ {q:"“I don’t understand.” என்பதன் பொருள் என்ன?",opts:["எனக்குப் புரியவில்லை.", "எனக்கு அது பிடிக்கும்.", "எனக்கு உதவி வேண்டும்.", "நான் புரிந்துகொண்டேன்."],ans:"எனக்குப் புரியவில்லை.",why:"I don’t understand = எனக்குப் புரியவில்லை."},
+ {q:"“வாசி” என்பதற்கான English word எது?",opts:["Read", "Speak", "Listen", "Draw"],ans:"Read",why:"Read = வாசி / படி."},
+ {q:"“Listen” என்பதன் தமிழ் பொருள் என்ன?",opts:["பார்", "கேள்", "ஓடு", "சிரி"],ans:"கேள்",why:"Listen = கவனமாகக் கேள்."},
+ {q:"“பால்” என்பதற்கான English word எது?",opts:["Juice", "Water", "Milk", "Tea"],ans:"Milk",why:"பால் = Milk."},
+ {q:"“Good night” எப்போது பொதுவாகச் சொல்லப்படும்?",opts:["காலை", "இரவு உறங்கச் செல்லும்போது", "மதிய உணவின்போது", "பள்ளிக்குச் செல்லும்போது"],ans:"இரவு உறங்கச் செல்லும்போது",why:"Good night என்பது இரவில் விடைபெறும்போது அல்லது உறங்கச் செல்லும்போது கூறப்படும்."},
+ {q:"“They are playing.” என்பதன் தமிழ் பொருள் என்ன?",opts:["அவர்கள் படிக்கிறார்கள்.", "அவர்கள் விளையாடுகிறார்கள்.", "அவர்கள் சாப்பிடுகிறார்கள்.", "அவர்கள் தூங்குகிறார்கள்."],ans:"அவர்கள் விளையாடுகிறார்கள்.",why:"They are playing = அவர்கள் விளையாடுகிறார்கள்."},
+ {q:"“Beautiful” என்பதன் தமிழ் பொருள் என்ன?",opts:["அழகான", "கோபமான", "சோர்வான", "பசியான"],ans:"அழகான",why:"Beautiful = அழகான."},
+ {q:"“பூ” என்பதற்கான English word எது?",opts:["Fruit", "Flower", "Tree", "Seed"],ans:"Flower",why:"பூ = Flower."},
+ {q:"“Open the door.” என்பதன் தமிழ் பொருள் என்ன?",opts:["கதவை மூடு.", "கதவைத் திற.", "ஜன்னலைத் திற.", "உட்கார்."],ans:"கதவைத் திற.",why:"Open the door = கதவைத் திற."},
+ {q:"“I have two eyes.” என்பதன் பொருள் என்ன?",opts:["எனக்கு இரண்டு காதுகள் உள்ளன.", "எனக்கு இரண்டு கண்கள் உள்ளன.", "எனக்கு இரண்டு கைகள் உள்ளன.", "எனக்கு இரண்டு கால்கள் உள்ளன."],ans:"எனக்கு இரண்டு கண்கள் உள்ளன.",why:"I have two eyes = எனக்கு இரண்டு கண்கள் உள்ளன."},
+ {q:"“Sunday” என்பது வாரத்தின் எந்த நாள்?",opts:["திங்கள்", "வெள்ளி", "ஞாயிறு", "செவ்வாய்"],ans:"ஞாயிறு",why:"Sunday = ஞாயிற்றுக்கிழமை."}
 ];
 const phrases={
  school:[["May I come in?","நான் உள்ளே வரலாமா?"],["Please explain again.","தயவுசெய்து மீண்டும் விளக்குங்கள்."],["I have a question.","எனக்கு ஒரு கேள்வி உள்ளது."],["Thank you, teacher.","நன்றி, ஆசிரியரே."]],
@@ -286,7 +321,7 @@ function renderQuestion(){
  document.getElementById("score").textContent=`மதிப்பெண்: ${score} / ${questions.length}`;
 }
 function choose(value,btn){if(answered)return;answered=true;const q=questions[qi];const ok=value===q.ans;if(ok)score++;btn.classList.add(ok?"correct":"wrong");[...document.querySelectorAll("#options button")].forEach(b=>{if(b.textContent===q.ans)b.classList.add("correct");b.disabled=true;});document.getElementById("feedback").innerHTML=`${ok?'<span class="success">சரியான விடை!</span>':'சரியான விடை: <b>'+q.ans+'</b>'}<br>${q.why}`;document.getElementById("score").textContent=`மதிப்பெண்: ${score} / ${questions.length}`;}
-document.getElementById("nextBtn").addEventListener("click",()=>{if(qi<questions.length-1){qi++;renderQuestion()}else{saveQuizResult();document.getElementById("question").textContent=`Quiz முடிந்தது! உங்கள் மதிப்பெண் ${score}/${questions.length}.`;document.getElementById("options").innerHTML="";document.getElementById("feedback").textContent=score>=4?"நன்று! மீண்டும் பயிற்சி செய்து முன்னேறுங்கள்.":"பரவாயில்லை! சொற்கள் பகுதியைப் படித்து மீண்டும் முயற்சி செய்யுங்கள்.";document.getElementById("nextBtn").disabled=true;}});
+document.getElementById("nextBtn").addEventListener("click",()=>{if(qi<questions.length-1){qi++;renderQuestion()}else{saveQuizResult();document.getElementById("question").textContent=`Quiz முடிந்தது! உங்கள் மதிப்பெண் ${score}/${questions.length}.`;document.getElementById("options").innerHTML="";document.getElementById("feedback").textContent=score>=questions.length*0.6?"நன்று! மீண்டும் பயிற்சி செய்து முன்னேறுங்கள்.":"பரவாயில்லை! சொற்கள் பகுதியைப் படித்து மீண்டும் முயற்சி செய்யுங்கள்.";document.getElementById("nextBtn").disabled=true;}});
 document.getElementById("restartBtn").addEventListener("click",()=>{qi=0;score=0;document.getElementById("nextBtn").disabled=false;renderQuestion()});
 function renderPhrases(){document.getElementById("phraseCards").innerHTML=phrases[document.getElementById("level").value].map(p=>`<article class="card"><h3>${p[0]}</h3><div class="ta">${p[1]}</div><button type="button" class="speak" data-speak="${p[0]}">🔊 வாக்கியத்தைக் கேள்</button></article>`).join("")}
 document.getElementById("level").addEventListener("change",renderPhrases);
